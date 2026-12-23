@@ -142,11 +142,12 @@ $('busy').addEventListener('cancel',e=>e.preventDefault());
 /* 照片：每張各自一筆，看到那一週才下載 */
 const thumb=p=>p.th||p.src||pics.get(p.id);
 async function getPic(id){if(!pics.has(id)){const s=await limit(F.getDoc(ref(PHOTOS,id)));if(!s.exists())throw new Error('missing');pics.set(id,s.data().src)}return pics.get(id)}
-const PART=900000,MAXPIC=PART*6;
+const PART=900000,MAXFILE=25*1048576;
 async function getBig(p){if(!p.n)return getPic(p.id);const a=await Promise.all(Array.from({length:p.n},(_,i)=>limit(F.getDoc(ref(PHOTOS,`${p.id}_${i}`)),60000)));if(a.some(x=>!x.exists()))throw new Error('missing');return a.map(x=>x.data().src).join('')}
 /* 單筆上限 1MB，大圖切成幾段存；小圖最後寫 */
 async function putPic(week,x){x=await withThumb(x);const id=newId(),n=x.th?Math.ceil(x.src.length/PART):0,t=x.th||x.src;
-  try{await Promise.all(Array.from({length:n},(_,i)=>limit(F.setDoc(ref(PHOTOS,`${id}_${i}`),{week,src:x.src.slice(i*PART,(i+1)*PART)}),120000)));await limit(F.setDoc(ref(PHOTOS,id),{week,src:t}),60000)}catch(e){killPic({id,n});throw e}
+  let next=0;const send=async()=>{while(next<n){const i=next++;await limit(F.setDoc(ref(PHOTOS,`${id}_${i}`),{week,src:x.src.slice(i*PART,(i+1)*PART)}),120000)}};
+  try{await Promise.all([send(),send(),send(),send()]);await limit(F.setDoc(ref(PHOTOS,id),{week,src:t}),60000)}catch(e){killPic({id,n});throw e}
   pics.set(id,t);return n?{id,n}:{id}}
 function killPic({id,n=0}){pics.delete(id);[id,...Array.from({length:n},(_,i)=>`${id}_${i}`)].forEach(k=>F.deleteDoc(ref(PHOTOS,k)).catch(()=>{}))}
 async function full(w){const d=pack(w);for(const o of rows(d))for(const p of o.photos){const src=await getBig(p),th=await getPic(p.id);p.src=src;if(p.n)p.th=th;delete p.id;delete p.n}return d}
@@ -188,14 +189,16 @@ function render(){
 }
 function fillWeeks(){const ids=[...new Set([...weeks.keys(),cur.id])].sort().reverse();$('weekSel').replaceChildren(...ids.map(id=>{const o=new Option(label(id),id);o.selected=id===cur.id;return o}))}
 /* ---------- 照片 ---------- */
-async function addPhotos(o,files){const bad=[],fail=[];await work('上傳照片中…',async say=>{let n=0;for(const f of files){say(`上傳照片中… ${++n}／${files.length}`);let src;try{src=await shrink(f)}catch(e){bad.push(f.name);continue}try{o.photos.push({...await putPic(cur.id,src),name:f.name.replace(/\.[^.]+$/,'')});changed()}catch(e){fail.push(f.name)}}});render();if(bad.length)alert('這些檔案無法讀取，請先轉成 JPG 或 PNG：\n'+bad.join('\n'));if(fail.length)alert('這些照片沒有上傳成功，請檢查網路後再加一次：\n'+fail.join('\n'))}
-/* 大圖長邊 3000（點開縮放用），小圖長邊 900（表格與列印用） */
+async function addPhotos(o,files){const bad=[],big=[],fail=[];await work('上傳照片中…',async say=>{let n=0;for(const f of files){say(`上傳照片中… ${++n}／${files.length}`);let src;try{src=await shrink(f)}catch(e){(e.message==='too big'?big:bad).push(f.name);continue}try{o.photos.push({...await putPic(cur.id,src),name:f.name.replace(/\.[^.]+$/,'')});changed()}catch(e){fail.push(f.name)}}});render();if(big.length)alert(`單張照片上限 ${MAXFILE/1048576}MB，這些沒有加入：\n`+big.join('\n'));if(bad.length)alert('這些檔案無法讀取，請先轉成 JPG 或 PNG：\n'+bad.join('\n'));if(fail.length)alert('這些照片沒有上傳成功，請檢查網路後再加一次：\n'+fail.join('\n'))}
+/* 大圖＝原檔（點開縮放用），小圖長邊 1200（表格與列印用） */
 const newId=()=>Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint32Array(3)),x=>x.toString(36)).join('');
 function paint(im,w,h,max){const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c}
-const small=c=>paint(c,c.width,c.height,900).toDataURL('image/jpeg',.82);
+function small(im,w,h){const c=paint(im,w,h,1200);let t;for(const q of[.88,.75,.55,.35]){t=c.toDataURL('image/jpeg',q);if(t.length<9e5)break}return t}
 async function decode(url){const im=new Image();im.src=url;await im.decode();return im}
-async function shrink(file){const url=URL.createObjectURL(file);try{const im=await decode(url),c=paint(im,im.naturalWidth,im.naturalHeight,3000);let src;for(const q of[.88,.75,.6,.45,.3]){src=c.toDataURL('image/webp',q);if(!src.startsWith('data:image/webp'))src=c.toDataURL('image/jpeg',q);if(src.length<MAXPIC)break}if(src.length>=MAXPIC)throw new Error('too big');return{src,th:small(c)}}finally{URL.revokeObjectURL(url)}}
-async function withThumb(p){if(p.th||p.src.length<700000)return{src:p.src,th:p.th||''};const im=await decode(p.src);return{src:p.src,th:small(paint(im,im.naturalWidth,im.naturalHeight,900))}}
+/* 原檔一個位元都不動，另外做一張小圖給表格用 */
+const asUrl=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)});
+async function shrink(file){if(!/^image\//.test(file.type))throw new Error('type');if(file.size>MAXFILE)throw new Error('too big');const url=URL.createObjectURL(file);try{const im=await decode(url);return{th:small(im,im.naturalWidth,im.naturalHeight),src:await asUrl(file)}}finally{URL.revokeObjectURL(url)}}
+async function withThumb(p){if(p.th||p.src.length<700000)return{src:p.src,th:p.th||''};const im=await decode(p.src);return{src:p.src,th:small(im,im.naturalWidth,im.naturalHeight)}}
 let zoomSeq=0;
 async function zoom(p){const n=++zoomSeq,t=thumb(p);if(!t)return;$('lbImg').src=t;$('lbCap').textContent=p.name||'';$('lightbox').classList.add('open');zoomReset();document.activeElement?.blur();
   try{const b=p.src||await getBig(p);const im=await decode(b);if(n!==zoomSeq||!$('lightbox').classList.contains('open'))return;$('lbImg').src=im.src;zoomDraw()}catch(e){if(n===zoomSeq)$('lbCap').textContent=(p.name||'')+'（高解析照片載入失敗，目前顯示小圖）'}}
