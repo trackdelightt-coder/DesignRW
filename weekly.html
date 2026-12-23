@@ -35,7 +35,7 @@ table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}th{b
 .progress input{position:absolute;left:0;top:-8px;width:100%;height:23px;margin:0;opacity:0;cursor:ew-resize}.progress:focus-within{box-shadow:0 0 0 2px #e4bd54}.pct{width:34px;text-align:right;font-size:11px;font-weight:700;color:#4b5563}
 .rec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.rec-title{display:flex;gap:4px;font-weight:800;flex:1}.rec-title>:last-child{flex:1}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.photo{position:relative;margin:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#f2f3f5;break-inside:avoid}.photo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}.cap{padding:2px 5px;font-size:10px;line-height:1.4;color:#4b5563}
-.photo .delete{position:absolute;right:3px;top:3px}
+.photo .delete{display:grid;place-items:center;position:absolute;right:4px;top:4px;width:26px;height:26px;margin:0;padding:0;border-radius:50%;background:#b91c1c;color:#fff;font-size:17px;line-height:1;box-shadow:0 0 0 2px #fff}
 .upload{display:inline-block;margin-top:5px;padding:4px 9px;border:1px dashed #aeb4bc;border-radius:5px;background:#fafafa;font-size:11px;font-weight:700;cursor:pointer}.gallery:empty+.upload{margin-top:0}.upload input{position:absolute;opacity:0;width:1px;height:1px}.upload:focus-within{outline:3px solid #e4bd54}
 .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;break-inside:avoid}.metric{padding:9px;border-radius:7px;background:#f4f5f7;text-align:center}.metric strong{display:block;font-size:20px;color:var(--accent)}.metric span{display:block;font-size:11px;color:var(--muted)}
 .note{margin-top:15px;border-top:1px solid var(--line);padding-top:9px;color:var(--muted);font-size:11px}
@@ -66,7 +66,7 @@ dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-s
   <span id="saveState" class="cloud-only" role="status"></span>
 </div>
 <main class="page" id="report"></main>
-<div class="hint edit-only">點文字就能修改，拖曳進度條可調整百分比；內容自動存到雲端，換電腦登入就看得到。</div>
+<div class="hint edit-only">點文字就能修改，拖曳進度條可調整百分比，按照片右上角的 × 可刪除照片；內容自動存到雲端，換電腦登入就看得到。</div>
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 <div class="lightbox" id="lightbox"><button aria-label="關閉">×</button><img id="lbImg" alt=""><div id="lbCap"></div></div>
 <dialog id="busy"><p id="busyMsg" role="status" style="font-size:15px;margin:0"></p></dialog>
@@ -150,7 +150,7 @@ function ed(o,k,tag='div',cls='',ph='請填寫',after){const e=el(tag,cls);e.tex
   e.addEventListener('input',()=>{const t=e.innerText.replace(/\n$/,'');o[k]=t;if(!t.trim()&&e.firstChild)e.textContent='';if(after)after(e);changed()});return e}
 const tone=s=>/錯誤|待修正|逾期|延期|延誤|異常|暫停/.test(s)?'bad':/^(已|完成|方向確認|確認|結案)/.test(s)?'ok':'';
 function status(o){const paint=e=>{e.classList.remove('ok','bad');const t=tone(o.status||'');if(t)e.classList.add(t)};const e=ed(o,'status','span','status','狀態',paint);paint(e);return e}
-function del(what,fn){if(VIEW)return null;const b=el('button','delete','刪除');b.onclick=ev=>{ev.stopPropagation();if(confirm(`確定刪除${what}？`)){fn();changed();render()}};return b}
+function del(what,fn){if(VIEW)return null;const pic=what==='此照片',b=el('button','delete',pic?'×':'刪除');if(pic){b.title='刪除照片';b.setAttribute('aria-label','刪除照片')}b.onclick=ev=>{ev.stopPropagation();if(confirm(`確定刪除${what}？`)){fn();changed();render()}};return b}
 const drop=(arr,o)=>()=>arr.splice(arr.indexOf(o),1);
 function section(no,title,add,cls){const h=el('div','head',el('h2','section-title',el('span','no',no),title));if(!VIEW){const b=el('button','add','＋新增項目');b.onclick=()=>{add();changed();render()};h.append(b)}return el('section',cls,h)}
 function table(cls,heads,rows){const tr=el('tr');heads.forEach(h=>tr.append(el('th','',h)));return el('table',cls,el('thead','',tr),el('tbody','',...rows))}
