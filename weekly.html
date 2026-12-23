@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>設計專案週報</title>
+<style>
+:root{--ink:#20242b;--muted:#6b7280;--line:#dfe3e8;--paper:#fff;--bg:#edf0f3;--accent:#ad2330;--soft:#f7f3f3;--orange:#b45309;--green:#27734d;--red:#a61b1b}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;line-height:1.55}
+button,select,input{font:inherit}
+.toolbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:10px;background:#1f2329;box-shadow:0 3px 15px #0003;font-size:14px;color:#fff}
+button,.toolbar select{border:0;border-radius:6px;padding:8px 13px;background:#fff;color:#222;cursor:pointer;font-weight:700}
+button.primary{background:var(--accent);color:#fff}button.quiet{background:#3a4049;color:#fff}button.on{background:#fee2e2;color:var(--red)}button:hover{filter:brightness(.94)}
+button:focus-visible,select:focus-visible,.photo:focus-visible{outline:3px solid #e4bd54;outline-offset:1px}
+#saveState{min-width:104px;font-size:12px;color:#c9ced6}#saveState.bad{background:#fee2e2;color:var(--red);padding:5px 9px;border-radius:6px;font-weight:700}
+.page{width:297mm;min-height:210mm;margin:16px auto;padding:12mm 15mm;background:var(--paper);box-shadow:0 5px 30px #0002}
+header{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;border-bottom:3px solid var(--accent);padding-bottom:10px;margin-bottom:16px}
+h1{margin:0;font-size:28px;letter-spacing:2px}.subtitle{color:var(--muted);font-size:13px;margin-top:3px}.meta{text-align:right;font-size:13px}.meta div{margin-top:3px}
+[contenteditable]{outline:0;border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:2em}
+[contenteditable]:hover{background:#fff6d8}[contenteditable]:focus{background:#fff0b8;box-shadow:0 0 0 2px #e4bd54}
+[contenteditable]:empty::before{content:attr(data-ph);color:#9aa1ab;font-weight:400}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+section{margin-top:17px}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.section-title{display:flex;align-items:center;gap:9px;margin:0;font-size:17px}.no{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
+.add{padding:4px 10px;font-size:12px;border:1px dashed #aeb4bc;background:#fafafa}
+.cards{display:grid;gap:8px}.card{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:start;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:7px;padding:10px 11px;break-inside:avoid}
+.index{display:grid;place-items:center;width:25px;height:25px;border-radius:4px;background:var(--soft);font-size:12px;font-weight:800;color:var(--accent)}
+.card-title{font-size:14px;font-weight:800}.details{display:flex;flex-wrap:wrap;gap:3px 18px;margin-top:4px;color:#4b5563;font-size:12px}.details b{color:#303641}.details span,.details b{display:inline-block}
+.status{display:inline-block;white-space:nowrap;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;background:#fff0db;color:var(--orange);text-align:center}.status.ok{background:#e9f7ef;color:var(--green)}.status.bad{background:#fee2e2;color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}th{background:#333941;color:#fff;text-align:left;padding:7px 9px}td{border:1px solid var(--line);padding:8px 9px;vertical-align:top}tr{break-inside:avoid}
+.pt th:nth-child(1){width:31%}.pt th:nth-child(2){width:49%}
+.rt th:nth-child(1){width:27%}.rt th:nth-child(2){width:37%}.rt tbody tr:nth-child(even){background:#fafbfc}
+.bar{display:flex;align-items:center;gap:8px;margin-top:7px}.progress{position:relative;flex:1;height:7px;background:#e6e9ed;border-radius:99px}.progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.progress input{position:absolute;left:0;top:-8px;width:100%;height:23px;margin:0;opacity:0;cursor:ew-resize}.progress:focus-within{box-shadow:0 0 0 2px #e4bd54}.pct{width:34px;text-align:right;font-size:11px;font-weight:700;color:#4b5563}
+.rec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.rec-title{display:flex;gap:4px;font-weight:800;flex:1}.rec-title>:last-child{flex:1}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.photo{position:relative;margin:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#f2f3f5;break-inside:avoid}.photo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}.cap{padding:2px 5px;font-size:10px;line-height:1.4;color:#4b5563}
+.photo .delete{position:absolute;right:3px;top:3px}
+.upload{display:inline-block;margin-top:5px;padding:4px 9px;border:1px dashed #aeb4bc;border-radius:5px;background:#fafafa;font-size:11px;font-weight:700;cursor:pointer}.gallery:empty+.upload{margin-top:0}.upload input{position:absolute;opacity:0;width:1px;height:1px}.upload:focus-within{outline:3px solid #e4bd54}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;break-inside:avoid}.metric{padding:9px;border-radius:7px;background:#f4f5f7;text-align:center}.metric strong{display:block;font-size:20px;color:var(--accent)}.metric span{display:block;font-size:11px;color:var(--muted)}
+.note{margin-top:15px;border-top:1px solid var(--line);padding-top:9px;color:var(--muted);font-size:11px}
+.hint{text-align:center;color:#626973;font-size:12px;margin:8px auto 24px;padding:0 16px}
+.delete{display:none;color:#9b1c1c;background:#fee2e2;padding:2px 7px;font-size:11px;margin:4px 0 0 4px}.editing .delete{display:inline-block}
+.lightbox{display:none;position:fixed;inset:0;z-index:100;background:#000e;align-items:center;justify-content:center;padding:28px}.lightbox.open{display:flex}.lightbox img{max-width:95vw;max-height:86vh;object-fit:contain}.lightbox button{position:absolute;right:20px;top:14px;background:none;color:#fff;font-size:32px}.lightbox div{position:absolute;bottom:12px;color:#fff;font-size:14px}
+dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0007}dialog h2{margin:0 0 12px;font-size:18px}dialog p{font-size:13px;color:#4b5563;margin:8px 0}dialog label{display:block;margin:10px 0;font-size:14px}dialog input[type=date]{padding:6px 8px;border:1px solid #aeb4bc;border-radius:6px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.actions button:not(.primary){background:#edf0f3}
+.view .edit-only,.shared .cloud-only,.out .toolbar,.out .page,.out .hint{display:none!important}
+#login{display:none;width:min(380px,92vw);margin:12vh auto;padding:28px;background:#fff;border-radius:10px;border-top:4px solid var(--accent);box-shadow:0 5px 30px #0002}.out #login{display:block}#login h1{font-size:22px;margin-bottom:14px}#login label{display:block;margin:12px 0;font-size:14px}#login input{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid #aeb4bc;border-radius:6px}#login button{width:100%;margin-top:8px}#loginMsg{min-height:22px;margin:10px 0 0;font-size:13px;color:var(--red)}
+.photo img:not([src]){visibility:hidden}
+@page{size:A4 landscape;margin:11mm 14mm}
+@media print{html,body{background:#fff}.toolbar,.hint,.delete,.upload,.add,.lightbox,dialog{display:none!important}.page{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}[contenteditable]{background:transparent!important;box-shadow:none!important}.status[contenteditable]{background:#fff0db!important}.status.ok[contenteditable]{background:#e9f7ef!important}.status.bad[contenteditable]{background:#fee2e2!important}[contenteditable]:empty::before{content:""}.sec3{break-before:page;margin-top:0}.head{break-after:avoid}}
+@media screen and (max-width:820px){.page{width:100%;min-height:0;margin:0;padding:22px 16px;box-shadow:none}header{grid-template-columns:1fr}.meta{text-align:left}.toolbar{position:static}.rt thead{display:none}.rt tr,.rt td{display:block;width:100%}.rt tr{margin-bottom:12px}}
+</style>
+</head>
+<body class="out">
+<form id="login"><h1>設計專案週報</h1><label>Email<input id="lEmail" type="email" autocomplete="username" required></label><label>密碼<input id="lPass" type="password" autocomplete="current-password" required></label><button class="primary" id="lGo" disabled>登入</button><p id="loginMsg" role="status">連線中…</p></form>
+<div class="toolbar">
+  <label class="cloud-only">週次 <select id="weekSel" aria-label="選擇週次"></select></label>
+  <button class="primary edit-only" id="bNew">＋新的一週</button>
+  <button class="primary" id="bPrint">列印／另存 PDF</button>
+  <button class="cloud-only" id="bShare">匯出給別人看</button>
+  <button class="edit-only" id="bDel">刪除項目</button>
+  <button class="quiet cloud-only" id="bBackup">備份全部</button>
+  <button class="quiet edit-only" id="bRestore">還原備份</button>
+  <button class="quiet edit-only" id="bDelWeek">刪除這一週</button>
+  <button class="quiet cloud-only" id="bOut">登出</button>
+  <span id="saveState" class="cloud-only" role="status"></span>
+</div>
+<main class="page" id="report"></main>
+<div class="hint edit-only">點文字就能修改，拖曳進度條可調整百分比；內容自動存到雲端，換電腦登入就看得到。</div>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<div class="lightbox" id="lightbox"><button aria-label="關閉">×</button><img id="lbImg" alt=""><div id="lbCap"></div></div>
+<dialog id="busy"><p id="busyMsg" role="status" style="font-size:15px;margin:0"></p></dialog>
+<dialog id="dlg"><h2>開新的一週</h2>
+  <label>選那一週的任何一天<br><input type="date" id="dlgDate"></label><p id="dlgLabel"></p>
+  <label><input type="checkbox" id="dlgCarry" checked> 帶入目前這週的未完成項目</label>
+  <p>「已完成、已驗收、已結案、已取消」的項目和所有照片不會帶入。目前這週會完整保留。</p>
+  <div class="actions"><button id="dlgNo">取消</button><button class="primary" id="dlgYes">建立</button></div>
+</dialog>
+<script type="application/json" id="shared"></script>
+<script>
+const $=id=>document.getElementById(id);
+const SHARED=$('shared').textContent.trim();
+/* Firebase 設定：與美工資料站同一個專案（designrw-71bb8） */
+const FIREBASE_CONFIG={apiKey:"AIzaSyDLCZLP39eUngjGN8szPVVwo8IgPf3wB1M",authDomain:"designrw-71bb8.firebaseapp.com",projectId:"designrw-71bb8",storageBucket:"designrw-71bb8.firebasestorage.app",messagingSenderId:"48819742649",appId:"1:48819742649:web:34b20498b7ca9b44633868"};
+const FB='https://www.gstatic.com/firebasejs/10.12.2/',WEEKS='weeklyReports',PHOTOS='weeklyPhotos',DRAFT='weekly-cloud-draft';
+let VIEW=!!SHARED;
+let weeks=new Map(),remote=new Map(),seen=new Set(),mine=new Set(),pics=new Map(),dead=[],cur=null,timer=null,dirty=false,working=false,saving=null,F=null,db=null,auth=null,stop=null,user=null;
+
+/* ---------- 空白週報（內容只存在雲端，不寫在這個檔案裡） ---------- */
+const blank=id=>({id,title:'設計專案週報',subtitle:'EXECUTIVE DESIGN PROJECT WEEKLY REPORT',reporter:'',unit:'',c:[],p:[],r:[],mv:'',ml:'近期定稿節點',note:'',rev:0});
+
+/* ---------- 日期 ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>{const d=parse(s);return plus(s,-((d.getDay()+6)%7))};
+const label=id=>{const a=parse(id),b=parse(plus(id,4)),f=d=>`${d.getMonth()+1}/${d.getDate()}`;return `${a.getFullYear()}/${f(a)}－${b.getFullYear()!==a.getFullYear()?b.getFullYear()+'/':''}${f(b)}`};
+
+/* ---------- 雲端儲存 ---------- */
+const limit=(p,ms=20000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
+const ref=(c,id)=>F.doc(db,c,id);
+const photoIds=w=>w.r.flatMap(o=>o.photos.map(p=>p.id));
+function pack(w){const{saveId,...d}=JSON.parse(JSON.stringify(w));d.r.forEach(o=>o.photos=o.photos.map(p=>({id:p.id,name:p.name||''})));return d}
+function state(t,bad){$('saveState').textContent=t;$('saveState').classList.toggle('bad',!!bad)}
+function draft(w){try{w?localStorage.setItem(DRAFT,JSON.stringify({uid:user.uid,week:pack(w)})):localStorage.removeItem(DRAFT)}catch(e){}}
+function changed(){if(VIEW)return;dirty=true;draft(cur);state('儲存中…');clearTimeout(timer);timer=setTimeout(flush,800)}
+async function flush(){clearTimeout(timer);timer=null;while(saving)await saving;if(VIEW||!cur||!dirty)return true;saving=save(cur);try{return await saving}finally{saving=null;reconcile()}}
+async function save(w){
+  dirty=false;const data=pack(w),base=w.rev||0,sid=crypto.randomUUID();mine.add(sid);
+  try{await limit(F.runTransaction(db,async t=>{const s=await t.get(ref(WEEKS,w.id)),d=s.exists()?s.data():null,now=d?d.rev:0;if(now!==base&&!(d&&mine.has(d.saveId)))throw new Error('conflict');t.set(ref(WEEKS,w.id),{...data,rev:now+1,saveId:sid,updatedAt:Date.now()});data.rev=now+1}));
+    w.rev=Math.max(w.rev||0,data.rev);if(!(remote.get(w.id)?.rev>=data.rev))remote.set(w.id,{...data,saveId:sid});if(!dirty){draft(null);const n=new Date();state(`已存到雲端 ${pad(n.getHours())}:${pad(n.getMinutes())}`)}
+    const kill=dead.filter(id=>!photoIds(w).includes(id));dead=[];kill.forEach(id=>F.deleteDoc(ref(PHOTOS,id)).catch(()=>{}));return true}
+  catch(e){dirty=true;
+    if(e.message==='conflict')return resolve(w);
+    if(e.code==='permission-denied'){state('沒有編輯權限，未儲存',true);return false}
+    state('還沒存到雲端，會自動重試',true);clearTimeout(timer);timer=setTimeout(flush,8000);return false}}
+const canon=o=>Array.isArray(o)?o.map(canon):o&&typeof o==='object'?Object.fromEntries(Object.keys(o).filter(k=>!['rev','saveId','updatedAt'].includes(k)).sort().map(k=>[k,canon(o[k])])):o;
+const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
+async function resolve(w){
+  let s;try{s=await limit(F.getDoc(ref(WEEKS,w.id)))}catch(e){state('還沒存到雲端，會自動重試',true);timer=setTimeout(flush,8000);return false}
+  const d=s.exists()?s.data():null;
+  if(d&&same(d,pack(w))){w.rev=d.rev;dirty=false;draft(null);state('已存到雲端');return true}
+  if(confirm(`「${label(w.id)}」剛在另一台電腦被${d?'修改':'刪除'}過。\n\n按「確定」：用雲端的最新版本，這裡剛改的內容會放棄\n按「取消」：保留這裡的內容，蓋掉另一台的修改`)){dirty=false;dead=[];draft(null);if(d){remote.set(w.id,d);w.rev=-1}else{remote.delete(w.id);weeks.delete(w.id);cur=null}state('已改用雲端版本')}
+  else{w.rev=d?d.rev:0;timer=setTimeout(flush,50)}
+  return false}
+/* 把雲端的變動套到畫面；正在修改或處理照片時先不套，存檔時再比對 */
+function reconcile(){
+  if(working||saving)return;let redraw=false,list=false;
+  for(const[id,d]of remote){const l=weeks.get(id);if(l&&mine.has(d.saveId)&&l.rev!==-1){l.rev=Math.max(l.rev||0,d.rev);continue}if(l&&(l.rev||0)>=d.rev)continue;if(l&&l===cur&&dirty)continue;const n=fix(structuredClone(d));weeks.set(id,n);list=true;if(!cur||cur.id===id){cur=n;redraw=true}}
+  for(const[id,l]of weeks)if(l.rev>0&&!remote.has(id)&&!(l===cur&&dirty)){weeks.delete(id);list=true;if(l===cur)cur=null}
+  if(!cur){pickWeek();redraw=true}
+  if(redraw)render();else if(list)fillWeeks()}
+const fix=w=>({...blank(w.id),...w,r:(w.r||[]).map(o=>({...o,photos:o.photos||[]}))});
+function pickWeek(){const now=monday(iso(new Date()));cur=weeks.get(now)||weeks.get([...weeks.keys()].sort().pop());if(!cur){cur=blank(now);if(!VIEW)weeks.set(now,cur)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)flush()});addEventListener('online',()=>{if(dirty)flush()});
+addEventListener('beforeunload',e=>{if(dirty||working||saving){flush();e.preventDefault()}});
+async function work(msg,fn){working=true;$('busyMsg').textContent=msg;$('busy').showModal();try{return await fn(m=>$('busyMsg').textContent=m)}finally{working=false;$('busy').close();reconcile()}}
+$('busy').addEventListener('cancel',e=>e.preventDefault());
+/* 照片：每張各自一筆，看到那一週才下載 */
+const srcOf=p=>p.src||pics.get(p.id);
+async function getPic(id){if(!pics.has(id)){const s=await limit(F.getDoc(ref(PHOTOS,id)));if(!s.exists())throw new Error('missing');pics.set(id,s.data().src)}return pics.get(id)}
+async function putPic(week,src){const id=crypto.randomUUID();await limit(F.setDoc(ref(PHOTOS,id),{week,src}),40000);pics.set(id,src);return id}
+async function full(w){const d=pack(w);for(const o of d.r)for(const p of o.photos){p.src=await getPic(p.id);delete p.id}return d}
+
+/* ---------- 畫面 ---------- */
+function el(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e}
+function ed(o,k,tag='div',cls='',ph='請填寫',after){const e=el(tag,cls);e.textContent=o[k]||'';if(VIEW){e.classList.add('txt');return e}
+  e.setAttribute('contenteditable','plaintext-only');if(e.contentEditable!=='plaintext-only')e.setAttribute('contenteditable','true');e.dataset.ph=ph;e.spellcheck=false;
+  e.addEventListener('input',()=>{const t=e.innerText.replace(/\n$/,'');o[k]=t;if(!t.trim()&&e.firstChild)e.textContent='';if(after)after(e);changed()});return e}
+const tone=s=>/錯誤|待修正|逾期|延期|延誤|異常|暫停/.test(s)?'bad':/^(已|完成|方向確認|確認|結案)/.test(s)?'ok':'';
+function status(o){const paint=e=>{e.classList.remove('ok','bad');const t=tone(o.status||'');if(t)e.classList.add(t)};const e=ed(o,'status','span','status','狀態',paint);paint(e);return e}
+function del(what,fn){if(VIEW)return null;const b=el('button','delete','刪除');b.onclick=ev=>{ev.stopPropagation();if(confirm(`確定刪除${what}？`)){fn();changed();render()}};return b}
+const drop=(arr,o)=>()=>arr.splice(arr.indexOf(o),1);
+function section(no,title,add,cls){const h=el('div','head',el('h2','section-title',el('span','no',no),title));if(!VIEW){const b=el('button','add','＋新增項目');b.onclick=()=>{add();changed();render()};h.append(b)}return el('section',cls,h)}
+function table(cls,heads,rows){const tr=el('tr');heads.forEach(h=>tr.append(el('th','',h)));return el('table',cls,el('thead','',tr),el('tbody','',...rows))}
+
+function render(){
+  const w=cur,R=$('report');document.title='設計專案週報_'+w.id;
+  const head=el('header','',el('div','',ed(w,'title','h1'),ed(w,'subtitle','div','subtitle')),el('div','meta',el('div','','報告人｜',ed(w,'reporter','b')),el('div','','單位｜',ed(w,'unit','b')),el('div','','週次｜',el('b','',label(w.id)))));
+  const s1=section('01','施工進行中／已排定項目',()=>w.c.push({title:'',k1:'施工時間',v1:'',k2:'備註',v2:'',status:'待確認'}));
+  s1.append(el('div','cards',...w.c.map((o,i)=>el('article','card',el('div','index',pad(i+1)),el('div','',ed(o,'title','div','card-title','施工項目名稱'),el('div','details',el('span','',ed(o,'k1','span'),'｜',ed(o,'v1','b')),el('span','',ed(o,'k2','span'),'｜',ed(o,'v2','b')))),el('div','',status(o),del('此項目',drop(w.c,o)))))));
+  const s2=section('02','執行中項目',()=>w.p.push({name:'',scope:'',text:'',pct:0,node:'',status:'執行中'}));
+  s2.append(table('pt',['專案名稱','目前進度','預計節點'],w.p.map(o=>{
+    const fill=el('i'),num=el('span','pct'),pr=el('div','progress',fill),show=()=>{fill.style.width=o.pct+'%';num.textContent=o.pct+'%'};show();
+    if(!VIEW){const r=el('input');r.type='range';r.min=0;r.max=100;r.step=5;r.value=o.pct;r.setAttribute('aria-label','進度百分比');r.oninput=()=>{o.pct=+r.value;show();changed()};pr.append(r)}
+    return el('tr','',el('td','',ed(o,'name','b','','專案名稱'),ed(o,'scope','div','','專案範圍'),del('此專案',drop(w.p,o))),el('td','',ed(o,'text','div','','目前進度'),el('div','bar',pr,num)),el('td','',el('div','',ed(o,'node','b','','預計日期')),status(o)))})));
+  const sum=el('div','summary',el('div','metric',el('strong','',String(w.c.length)),el('span','','施工／待施工')),el('div','metric',el('strong','',String(w.p.length)),el('span','','執行中專案')),el('div','metric',ed(w,'mv','strong','','日期'),ed(w,'ml','span')));
+  const s3=section('03','本週執行成果與進度追蹤',()=>w.r.push({title:'',status:'待處理',text:'',photos:[]}),'sec3');
+  s3.append(table('rt',['項目／狀態','執行成果與進度','照片紀錄'],w.r.map((o,i)=>{
+    const g=el('div','gallery',...o.photos.map(p=>{const im=el('img');const u=srcOf(p);if(u)im.src=u;else getPic(p.id).then(x=>im.src=x,()=>im.closest('.photo')?.setAttribute('title','照片載入失敗，請重新整理'));im.alt=p.name||'照片';im.onclick=()=>zoom(p);return el('figure','photo',im,VIEW&&!p.name?null:ed(p,'name','figcaption','cap','照片說明'),del('此照片',()=>{dead.push(p.id);drop(o.photos,p)()}))}));
+    let up=null;if(!VIEW){const f=el('input');f.type='file';f.accept='image/*';f.multiple=true;f.onchange=()=>addPhotos(o,[...f.files]);up=el('label','upload','＋附照片',f)}
+    return el('tr','',el('td','',el('div','rec-top',el('div','rec-title',el('span','',`${i+1}.`),ed(o,'title','div','','項目名稱')),status(o)),del('此項目',()=>{dead.push(...o.photos.map(p=>p.id));drop(w.r,o)()})),el('td','',ed(o,'text','div','','執行成果與進度')),el('td','',g,up))})));
+  R.replaceChildren(head,s1,s2,sum,s3,ed(w,'note','div','note','備註'));
+  if(!SHARED)fillWeeks();
+}
+function fillWeeks(){const ids=[...new Set([...weeks.keys(),cur.id])].sort().reverse();$('weekSel').replaceChildren(...ids.map(id=>{const o=new Option(label(id),id);o.selected=id===cur.id;return o}))}
+/* ---------- 照片 ---------- */
+async function addPhotos(o,files){const bad=[],fail=[];await work('上傳照片中…',async say=>{let n=0;for(const f of files){say(`上傳照片中… ${++n}／${files.length}`);let src;try{src=await shrink(f)}catch(e){bad.push(f.name);continue}try{o.photos.push({id:await putPic(cur.id,src),name:f.name.replace(/\.[^.]+$/,'')});changed()}catch(e){fail.push(f.name)}}});render();if(bad.length)alert('這些檔案無法讀取，請先轉成 JPG 或 PNG：\n'+bad.join('\n'));if(fail.length)alert('這些照片沒有上傳成功，請檢查網路後再加一次：\n'+fail.join('\n'))}
+async function shrink(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let out;for(const q of[.78,.65,.5,.35,.2]){out=c.toDataURL('image/jpeg',q);if(out.length<900000)return out}throw new Error('too big')}finally{URL.revokeObjectURL(url)}}
+function zoom(p){const u=srcOf(p);if(!u)return;$('lbImg').src=u;$('lbCap').textContent=p.name||'';$('lightbox').classList.add('open')}
+$('lightbox').onclick=e=>{if(e.target.id!=='lbImg')$('lightbox').classList.remove('open')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lightbox').classList.remove('open')});
+
+/* ---------- 週次 ---------- */
+async function go(id){if(!await flush()){alert('目前這週還沒存到雲端，先不切換。請檢查網路後再試。');fillWeeks();return}cur=weeks.get(id)||cur;render();scrollTo(0,0)}
+$('weekSel').onchange=e=>go(e.target.value);
+const showDate=()=>{const v=$('dlgDate').value;if(!v){$('dlgLabel').textContent='請選日期';$('dlgYes').disabled=true;return}const id=monday(v),has=weeks.has(id);$('dlgYes').disabled=false;$('dlgYes').textContent=has?'前往這一週':'建立';$('dlgLabel').textContent='週次：'+label(id)+(has?'（已經有這一週，會直接切換過去）':'')};
+$('dlgDate').oninput=showDate;
+$('bNew').onclick=()=>{$('dlgDate').value=plus([...weeks.keys()].sort().pop(),7);showDate();$('dlg').showModal()};
+$('dlgNo').onclick=()=>$('dlg').close();
+$('dlgYes').onclick=async()=>{const id=monday($('dlgDate').value);$('dlg').close();
+  if(!weeks.has(id)){if(!await flush()){alert('目前這週還沒存到雲端，尚未建立新的一週。');return}const n=structuredClone(cur),keep=o=>!/^(已完成|完成|已驗收|已結案|結案|已取消|取消)/.test((o.status||'').trim()),yes=$('dlgCarry').checked;n.id=id;n.rev=0;delete n.saveId;for(const k of['c','p','r'])n[k]=yes?n[k].filter(keep):[];n.r.forEach(o=>o.photos=[]);if(!yes)n.mv='';
+    weeks.set(id,n);cur=n;render();scrollTo(0,0);changed();await flush()}else go(id)};
+$('bDelWeek').onclick=async()=>{if(!confirm(`確定刪除 ${label(cur.id)} 整週的內容和照片？所有電腦都會看不到，刪除後無法復原。`))return;clearTimeout(timer);while(saving)await saving;clearTimeout(timer);dirty=false;draft(null);const w=cur,ids=photoIds(w);
+  await work('刪除中…',async()=>{try{if(w.rev)await limit(F.deleteDoc(ref(WEEKS,w.id)))}catch(e){alert('刪除失敗，請檢查網路後再試。');return}remote.delete(w.id);weeks.delete(w.id);cur=null;ids.forEach(id=>F.deleteDoc(ref(PHOTOS,id)).catch(()=>{}));state('已刪除')})};
+
+/* ---------- 匯出、備份 ---------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('bPrint').onclick=async()=>{if(!SHARED){try{await work('載入照片中…',()=>Promise.all(photoIds(cur).map(getPic)))}catch(e){if(!confirm('有照片載入失敗，仍要列印？'))return}render()}await Promise.all([...document.querySelectorAll('.photo img[src]')].map(i=>i.decode().catch(()=>{})));window.print()};
+$('bDel').onclick=()=>{const on=document.body.classList.toggle('editing');$('bDel').textContent=on?'結束刪除':'刪除項目';$('bDel').classList.toggle('on',on)};
+$('bShare').onclick=async()=>{let w;try{w=await work('準備檔案中…',()=>full(cur))}catch(e){return alert('照片載入失敗，請檢查網路後再試。')}const d=document.documentElement.cloneNode(true),q=s=>d.querySelector(s);q('body').className='shared view';q('#saveState').textContent='';q('#lEmail').removeAttribute('value');q('#busy').removeAttribute('open');q('#loginMsg').textContent='';q('#report').replaceChildren();q('#weekSel').replaceChildren();q('#lightbox').classList.remove('open');q('#lbImg').removeAttribute('src');q('#shared').textContent=JSON.stringify(w).replace(/</g,'\\u003c');download(`設計專案週報_${cur.id}.html`,'<!doctype html>\n'+d.outerHTML,'text/html')};
+$('bBackup').onclick=async()=>{let all;try{await flush();all=await work('備份中…',async say=>{const o=[];for(const w of weeks.values()){say(`備份中… ${o.length+1}／${weeks.size} 週`);o.push(await full(w))}return o})}catch(e){return alert('備份失敗，請檢查網路後再試。')}download(`設計專案週報_全部備份_${iso(new Date())}.json`,JSON.stringify({app:'design-weekly-report',weeks:all}),'application/json')};
+$('bRestore').onclick=()=>$('restoreFile').click();
+function clean(w){const s=v=>typeof v==='string'?v:'',a=v=>Array.isArray(v)?v:[],pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,s(o[k])]));if(!/^\d{4}-\d\d-\d\d$/.test(w.id)||monday(w.id)!==w.id)throw 0;
+  return{...pick(w,['id','title','subtitle','reporter','unit','mv','ml','note']),c:a(w.c).map(o=>pick(o,['title','k1','v1','k2','v2','status'])),p:a(w.p).map(o=>({...pick(o,['name','scope','text','node','status']),pct:Math.min(100,Math.max(0,+o.pct||0))})),r:a(w.r).map(o=>({...pick(o,['title','status','text']),photos:a(o.photos).filter(p=>/^data:image\//.test(p.src)).map(p=>pick(p,['src','name']))}))}}
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let list;try{const j=JSON.parse(await f.text());if(j.app!=='design-weekly-report')throw 0;list=j.weeks.map(clean);if(!list.length)throw 0}catch(x){return alert('這不是週報的備份檔，沒有更動任何內容。')}
+  const dup=list.filter(w=>weeks.get(w.id)?.rev||(weeks.get(w.id)===cur&&dirty));if(!confirm(`備份內有 ${list.length} 週。`+(dup.length?`\n\n以下週次會被備份內容蓋掉：\n${dup.map(w=>label(w.id)).join('\n')}`:'')+'\n\n確定還原？'))return;
+  if(!await flush())return alert('目前這週還沒存到雲端，先不還原。');let done=0;
+  try{await work('上傳中…',async say=>{for(const w of list){const old=weeks.get(w.id),oldPics=old?photoIds(old):[];say(`上傳中… ${done+1}／${list.length} 週`);for(const o of w.r)for(const p of o.photos){p.id=await putPic(w.id,p.src);delete p.src}w.rev=(old?.rev||0)+1;await limit(F.setDoc(ref(WEEKS,w.id),{...pack(w),saveId:crypto.randomUUID(),updatedAt:Date.now()}));weeks.set(w.id,w);remote.set(w.id,pack(w));oldPics.forEach(id=>F.deleteDoc(ref(PHOTOS,id)).catch(()=>{}));done++}
+    for(const[id,w]of weeks)if(!w.rev)weeks.delete(id);cur=weeks.get(list.map(w=>w.id).sort().pop())})}catch(x){alert(`只完成 ${done}／${list.length} 週，請檢查網路後再還原一次。`)}
+  if(done){if(!weeks.has(cur.id)||weeks.get(cur.id)!==cur)cur=weeks.get(list[0].id);render();state('已還原到雲端')}};
+
+/* ---------- 登入與啟動 ---------- */
+const msg=t=>$('loginMsg').textContent=t;
+$('login').onsubmit=async e=>{e.preventDefault();$('lGo').disabled=true;msg('');try{await F.signInWithEmailAndPassword(auth,$('lEmail').value.trim(),$('lPass').value);$('lPass').value=''}catch(x){msg(x.code==='auth/network-request-failed'?'連不上網路，請稍後再試。':x.code==='auth/too-many-requests'?'嘗試太多次，請稍後再試。':'登入失敗，請確認 Email 與密碼。')}$('lGo').disabled=false};
+$('bOut').onclick=async()=>{if(!await flush()&&!confirm('有內容還沒存到雲端，登出會遺失。確定登出？'))return;clearTimeout(timer);dirty=false;draft(null);await F.signOut(auth)};
+function leave(){stop?.();stop=null;clearTimeout(timer);weeks=new Map();remote=new Map();seen=new Set();pics=new Map();dead=[];cur=null;dirty=false;user=null;$('report').replaceChildren();document.title='設計專案週報';document.body.className='out'}
+async function enter(u){
+  user=u;msg('載入中…');let editor=false;
+  try{await limit(F.getDoc(ref('weeklyMeta','editor')));editor=true}catch(e){if(e.code!=='permission-denied'){msg('連不上雲端，請重新整理再試。');return}}
+  if(user!==u)return;VIEW=!editor;let first=true;
+  stop=F.onSnapshot(F.collection(db,WEEKS),{includeMetadataChanges:true},s=>{
+    if(first&&s.metadata.fromCache)return;const ids=new Set(s.docs.map(d=>d.id));for(const id of seen)if(!ids.has(id))remote.delete(id);seen=ids;for(const x of s.docs){const d=x.data();if(!(remote.get(x.id)?.rev>d.rev))remote.set(x.id,d)}
+    if(!first)return reconcile();first=false;document.body.className=VIEW?'view':'';msg('');
+    for(const[id,d]of remote)weeks.set(id,fix(structuredClone(d)));
+    let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT))}catch(e){}
+    if(!VIEW&&d?.uid===u.uid&&d.week&&!(remote.has(d.week.id)&&same(remote.get(d.week.id),d.week))&&confirm(`上次「${label(d.week.id)}」有內容還沒存到雲端，要復原嗎？`)){cur=fix(d.week);weeks.set(cur.id,cur);render();changed();return}
+    if(!VIEW)draft(null);pickWeek();render();state(VIEW?'僅供檢視':remote.size?'已連上雲端':'雲端還沒有週報，可按「還原備份」匯入')},
+    e=>{leave();document.body.className='out';msg(e.code==='permission-denied'?'這個帳號沒有週報的權限，請確認 Firestore 規則裡的 UID。':'讀取失敗，請重新整理再試。')})}
+(async()=>{
+  if(SHARED){document.body.className='shared view';cur=clean(JSON.parse(SHARED));render();return}
+  try{const[a,b,c]=await Promise.all(['app','firestore','auth'].map(x=>import(FB+`firebase-${x}.js`)));F={...b,...c};const app=a.initializeApp(FIREBASE_CONFIG);db=b.getFirestore(app);auth=c.getAuth(app)/*EMU*/;
+    F.onAuthStateChanged(auth,u=>{if(stop||user)leave();$('lGo').disabled=false;if(u)enter(u);else msg('')})}
+  catch(e){msg('無法連接 Firebase，請檢查網路後重新整理。')}
+})();
+</script>
+</body>
+</html>
