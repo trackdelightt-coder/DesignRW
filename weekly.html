@@ -24,17 +24,18 @@ h1{margin:0;font-size:28px;letter-spacing:2px}.subtitle{color:var(--muted);font-
 section{margin-top:17px}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
 .section-title{display:flex;align-items:center;gap:9px;margin:0;font-size:17px}.no{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
 .add{padding:4px 10px;font-size:12px;border:1px dashed #aeb4bc;background:#fafafa}
-.cards{display:grid;gap:8px}.card{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:start;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:7px;padding:10px 11px;break-inside:avoid}
+.grip{flex:none;width:11px;height:19px;padding:0;border-radius:3px;background:radial-gradient(circle,#9aa1ab 1.3px,transparent 1.6px) 50% 50%/5px 5px content-box;padding:2px .5px;cursor:grab;touch-action:none}.grip:hover{background-color:#dfe3e8}.gname,.gidx{display:flex;align-items:center;gap:5px}.gidx .grip{height:25px}.dragging{opacity:.4}body.drag,body.drag *{cursor:grabbing!important;user-select:none}#dropLine{position:fixed;z-index:30;height:4px;margin-top:-2px;border-radius:2px;background:#2563eb;pointer-events:none}
+.cards{display:grid;gap:8px}.card{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:7px;padding:10px 11px;break-inside:avoid}
 .index{display:grid;place-items:center;width:25px;height:25px;border-radius:4px;background:var(--soft);font-size:12px;font-weight:800;color:var(--accent)}
 .card-title{font-size:14px;font-weight:800}.details{display:flex;flex-wrap:wrap;gap:3px 18px;margin-top:4px;color:#4b5563;font-size:12px}.details b{color:#303641}.details span,.details b{display:inline-block}
 .status{display:inline-block;white-space:nowrap;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;background:#fff0db;color:var(--orange);text-align:center}.status.off{background:#e8eaed;color:#59606b}.status.ask{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1px #e0a9ae}.status.ask::before{content:'';display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:var(--accent);vertical-align:1px;animation:ask 2.8s ease-in-out infinite}@keyframes ask{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.status.ask::before{animation:none}}
 .pick{position:relative;cursor:pointer}.pick::after{content:' ▾';font-size:9px;opacity:.7}.pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px}.pick:focus-within{outline:2px solid #e4bd54}.status.ok{background:#e9f7ef;color:var(--green)}.status.bad{background:#fee2e2;color:var(--red)}
 table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}th{background:#333941;color:#fff;text-align:left;padding:7px 9px}td{border:1px solid var(--line);padding:8px 9px;vertical-align:top}tr{break-inside:avoid}
 .pt th:nth-child(1){width:20%}.pt th:nth-child(2){width:30%}.pt th:nth-child(3){width:14%}
-.rt th:nth-child(1){width:29%}.rt th:nth-child(2){width:35%}
+.rt th:nth-child(1){width:29.3%}.rt th:nth-child(2){width:34.9%}
 .bar{display:flex;align-items:center;gap:8px;margin-top:7px}.progress{position:relative;flex:1;height:7px;background:#e6e9ed;border-radius:99px}.progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .progress input{position:absolute;left:0;top:-8px;width:100%;height:23px;margin:0;opacity:0;cursor:ew-resize}.progress:focus-within{box-shadow:0 0 0 2px #e4bd54}.pct{width:34px;text-align:right;font-size:11px;font-weight:700;color:#4b5563}
-.rec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.rec-title{display:flex;gap:4px;font-weight:800;flex:1}.rec-title>:last-child{flex:1}
+.rec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:5px}.rec-title{display:flex;gap:4px;font-weight:800;flex:1}.rec-title>:last-child{flex:1}
 .group td{background:#eef0f3;border-left:4px solid var(--accent);padding:4px 9px;font-size:13px;font-weight:800}.group{break-after:avoid}.group div{display:flex;align-items:center;gap:8px}.group small{font-size:11px;font-weight:700;color:var(--muted)}.group .add{margin-left:auto;padding:2px 9px;font-size:11px}
 .move{position:relative;flex:none;height:20px;padding:0 5px;border:1px solid var(--line);border-radius:4px;background:#fff;color:#4b5563;font-size:11px;line-height:18px;font-weight:700}.move.need{background:#fff0db;border-color:#f0c58a;color:var(--orange)}.move select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.move:focus-within{outline:2px solid #e4bd54}
 .pcell{vertical-align:middle;padding:5px 9px}.gallery{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
@@ -57,7 +58,7 @@ dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-s
 #login{display:none;width:min(380px,92vw);margin:12vh auto;padding:28px;background:#fff;border-radius:10px;border-top:4px solid var(--accent);box-shadow:0 5px 30px #0002}.out #login{display:block}#login h1{font-size:22px;margin-bottom:14px}#login label{display:block;margin:12px 0;font-size:14px}#login input{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid #aeb4bc;border-radius:6px}#login button{width:100%;margin-top:8px}#loginMsg{min-height:22px;margin:10px 0 0;font-size:13px;color:var(--red)}
 .photo img:not([src]){opacity:.3}
 @page{size:A4 landscape;margin:11mm 14mm}
-@media print{.status.ask::before{animation:none}.pick::after{content:none}html,body{background:#fff}.toolbar,.hint,.delete,.upload,.add,.move,.group.none,.lightbox,dialog{display:none!important}.page{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}[contenteditable]{background:transparent!important;box-shadow:none!important}.status[contenteditable]{background:#fff0db!important}.status.ok[contenteditable]{background:#e9f7ef!important}.status.bad[contenteditable]{background:#fee2e2!important}[contenteditable]:empty::before{content:""}.sec3{break-before:page;margin-top:0}.head{break-after:avoid}}
+@media print{.status.ask::before{animation:none}.pick::after{content:none}html,body{background:#fff}.toolbar,.hint,.delete,.upload,.add,.grip,#dropLine,.move,.group.none,.lightbox,dialog{display:none!important}.page{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}[contenteditable]{background:transparent!important;box-shadow:none!important}.status[contenteditable]{background:#fff0db!important}.status.ok[contenteditable]{background:#e9f7ef!important}.status.bad[contenteditable]{background:#fee2e2!important}[contenteditable]:empty::before{content:""}.sec3{break-before:page;margin-top:0}.head{break-after:avoid}}
 @media screen and (max-width:820px){.page{width:100%;min-height:0;margin:0;padding:22px 16px;box-shadow:none}header{grid-template-columns:1fr}.meta{text-align:left}.toolbar{position:static}thead{display:none}tr,td{display:block;width:100%}tr{margin-bottom:12px}}
 @media(max-width:560px){#lbBar{gap:4px;padding:7px 8px}#lbBar button{padding:6px 8px;font-size:13px}#lbBar input{width:14vw}#zPct{min-width:38px}}
 </style>
@@ -78,7 +79,7 @@ dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-s
   <span id="saveState" class="cloud-only" role="status"></span>
 </div>
 <main class="page" id="report"></main>
-<div class="hint edit-only">點文字就能修改，拖曳進度條可調整百分比，點照片可放大、寫說明或刪除；內容自動存到雲端，換電腦登入就看得到。</div>
+<div class="hint edit-only">點文字就能修改，按住項目最左邊的小點可拖曳移動，拖曳進度條可調整百分比，點照片可放大、寫說明或刪除；內容自動存到雲端，換電腦登入就看得到。</div>
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 <div class="lightbox" id="lightbox"><button id="lbClose" class="ui" aria-label="關閉">×</button><img id="lbImg" alt="" draggable="false"><div id="lbTop" class="ui"><span id="lbNo"></span><div id="lbCap"></div></div><button id="lbPrev" class="ui side" aria-label="上一張">‹</button><button id="lbNext" class="ui side" aria-label="下一張">›</button><nav id="lbBar" class="ui"><button id="zOut" aria-label="縮小">－</button><input id="zRange" type="range" min="50" max="500" step="5" value="100" aria-label="照片大小"><button id="zIn" aria-label="放大">＋</button><output id="zPct">100%</output><button id="zFit">符合畫面</button><button id="lbDel" class="edit-only">刪除</button></nav></div>
 <dialog id="busy"><p id="busyMsg" role="status" style="font-size:15px;margin:0"></p></dialog>
@@ -140,7 +141,7 @@ async function resolve(w){
   return false}
 /* 把雲端的變動套到畫面；正在修改或處理照片時先不套，存檔時再比對 */
 function reconcile(){
-  if(working||saving)return;let redraw=false,list=false;
+  if(working||saving||dragging)return;let redraw=false,list=false;
   for(const[id,d]of remote){const l=weeks.get(id);if(l&&mine.has(d.saveId)&&l.rev!==-1){l.rev=Math.max(l.rev||0,d.rev);continue}if(l&&(l.rev||0)>=d.rev)continue;if(l&&l===cur&&dirty)continue;const n=fix(structuredClone(d));weeks.set(id,n);list=true;if(!cur||cur.id===id){cur=n;redraw=true}}
   for(const[id,l]of weeks)if(l.rev>0&&!remote.has(id)&&!(l===cur&&dirty)){weeks.delete(id);list=true;if(l===cur)cur=null}
   if(!cur){pickWeek();redraw=true}
@@ -181,7 +182,7 @@ function status(o){const now=(o.status||'').trim(),c='status '+tone(now);if(VIEW
   for(const[n,,list]of STATUS){const g=document.createElement('optgroup');g.label=n;g.append(...list.map(opt));s.append(g)}
   s.append(new Option('自己輸入…','__other'));
   const b=el('label',c+' pick',el('span','',now||'選狀態'),s);
-  s.onchange=()=>{let v=s.value;if(v==='__other'){v=(prompt('輸入狀態（建議 6 個字以內）',now)||'').trim();if(!v)v=now}if(v!==now){o.status=v;changed()}const n=status(o);b.replaceWith(n);n.querySelector('select').focus()};return b}
+  s.onchange=()=>{let v=s.value;if(v==='__other'){v=(prompt('輸入狀態（建議 6 個字以內）',now)||'').trim();if(!v)v=now}if(v!==now){o.status=v;changed();recount()}const n=status(o);b.replaceWith(n);n.querySelector('select').focus()};return b}
 function del(what,fn){if(VIEW)return null;const pic=what==='此照片',b=el('button','delete',pic?'×':'刪除');if(pic){b.title='刪除照片';b.setAttribute('aria-label','刪除照片')}b.onclick=ev=>{ev.stopPropagation();if(confirm(`確定刪除${what}？`)){fn();changed();render()}};return b}
 const drop=(arr,o)=>()=>arr.splice(arr.indexOf(o),1);
 function section(no,title,add,cls){const h=el('div','head',el('h2','section-title',el('span','no',no),title));if(!VIEW&&add){const b=el('button','add','＋新增項目');b.onclick=()=>{add();changed();render()};h.append(b)}return el('section',cls,h)}
@@ -198,25 +199,58 @@ function photoCell(o){
 const BUS=['佳瑪','艾瑪特','JC'];
 /* 舊資料沒有事業部：名稱看得出來的先歸類，其餘放「未分類」 */
 const guess=t=>/艾瑪特/.test(t)?'艾瑪特':/JC/i.test(t)?'JC':/佳瑪|蘆洲|新莊|三重|南崁|新店/.test(t)?'佳瑪':'';
-function mover(o){if(VIEW)return null;const s=el('select');s.setAttribute('aria-label','換事業部');s.append(...['',...BUS].map(b=>{const x=new Option(b||'未分類',b);x.selected=b===o.bu;return x}));s.onchange=()=>{o.bu=s.value;changed();render()};const l=el('label','move'+(o.bu?'':' need'),o.bu?'⇅':'選部門',s);l.title='換事業部';return l}
+function mover(o){if(VIEW)return null;const s=el('select');s.setAttribute('aria-label','換事業部');s.append(...['',...BUS].map(b=>{const x=new Option(b||'未分類',b);x.selected=b===o.bu;return x}));s.onchange=()=>{o.bu=s.value;changed();render()};const l=el('label','move'+(o.bu?'':' need'),o.bu?'⇄':'選部門',s);l.title='換事業部';return l}
+
+/* ---------- 統計：全部自動計算 ---------- */
+const DONE=/^(已完成|完成|已驗收|已結案|結案|已取消|取消)/;
+const live=a=>a.filter(o=>!DONE.test((o.status||'').trim()));
+/* 從「預計節點」抓日期；沒寫年份時，取離這一週最近的那一年 */
+function dateOf(t,week){const m=/(?:(\d{4})\s*[\/年]\s*)?(?<!\d)(\d{1,2})\s*[\/月]\s*(\d{1,2})(?!\d)/.exec(t||'');if(!m)return null;const base=parse(week),mo=+m[2],d=+m[3];
+  const c=(m[1]?[+m[1]]:[-1,0,1].map(n=>base.getFullYear()+n)).map(y=>new Date(y,mo-1,d)).filter(x=>x.getMonth()===mo-1&&x.getDate()===d);return c.sort((a,b)=>Math.abs(a-base)-Math.abs(b-base))[0]||null}
+function summary(w){const p=live(w.p),wait=p.filter(o=>tone(o.status||'')==='off').length,base=parse(w.id);
+  const all=p.map(o=>({o,d:dateOf(o.node,w.id)})).filter(x=>x.d).sort((a,b)=>a.d-b.d),next=all.filter(x=>x.d>=base),late=all.length-next.length,hit=next[0]||all.at(-1),same=hit?all.filter(x=>+x.d===+hit.d).length:0;
+  const box=(n,t)=>el('div','metric',el('strong','',String(n)),el('span','',t));
+  const e=el('div','summary',box(live(w.c).length,'施工／待施工'),box(p.length-wait,'執行中專案'+(wait?`（另有 ${wait} 件未執行）`:'')),
+    box(hit?`${hit.d.getMonth()+1}/${hit.d.getDate()}`:'－',hit?`${next.length?'最近的專案節點':'節點已過期'}｜${(hit.o.name||'未命名').trim()}${same>1?` 等 ${same} 件`:''}${next.length&&late?`（另有 ${late} 件已過期）`:''}`:'最近的專案節點（預計節點還沒填日期）'));e.id='sum';return e}
+const recount=()=>$('sum')?.replaceWith(summary(cur));
+
+/* ---------- 拖曳移動項目：o 是資料，k 是區塊（c 施工、p 專案、r 成果） ---------- */
+let dragging=false;
+function own(o,...a){const e=el(...a);e.item=o;return e}
+const rowOf=o=>[...document.querySelectorAll('.card,#report tbody tr')].find(x=>x.item===o);
+/* 把 row 放到 ref 前面（null＝最後），再照畫面順序寫回資料；移到別的事業部會一起換 */
+function place(row,k,ref){const box=row.parentNode,all=[...box.children].filter(x=>x!==row);all.splice(ref?all.indexOf(ref):all.length,0,row);
+  const before=cur[k].map(o=>[o,o.bu]);let bu='';const list=[];for(const x of all){if(x.item){if(k==='r')x.item.bu=bu;list.push(x.item)}else bu=x.dataset.bu}
+  const show=o=>k==='r'?[...BUS,''].flatMap(b=>o.filter(x=>x[1]===b)).map(x=>x[0]):o.map(x=>x[0]);
+  const old=show(before),moved=list.some((o,i)=>o!==old[i])||before.some(([o,b])=>o.bu!==b);if(!moved)return false;cur[k]=list;changed();render();return true}
+function grip(o,k){if(VIEW)return null;const b=el('button','grip');b.type='button';b.title='按住拖曳移動';b.setAttribute('aria-label','移動項目，可用上下鍵');
+  b.onkeydown=e=>{const up=e.key==='ArrowUp';if(!up&&e.key!=='ArrowDown')return;e.preventDefault();const row=b.closest('.card,tr'),x=up?row.previousElementSibling:row.nextElementSibling;if(!x||(up&&k==='r'&&!x.previousElementSibling))return;if(place(row,k,up?x:x.nextElementSibling))rowOf(o)?.querySelector('.grip').focus()};
+  b.onpointerdown=e=>{if(e.button||dragging)return;e.preventDefault();const row=b.closest('.card,tr'),box=row.parentNode,id=e.pointerId,line=el('div');line.id='dropLine';let y=e.clientY,y0=y,on=false,ref,raf=0;dragging=true;
+    const aim=()=>{const kids=[...box.children].filter(x=>x!==row&&x.offsetHeight);ref=kids.find(x=>{const q=x.getBoundingClientRect();return y<q.top+q.height/2})||null;if(k==='r'&&ref&&ref===box.firstElementChild)ref=[...box.children].filter(x=>x!==row)[1]||null;
+      const q=box.getBoundingClientRect(),t=ref?ref.getBoundingClientRect().top:kids.length?Math.max(kids.at(-1).getBoundingClientRect().bottom,row.getBoundingClientRect().bottom*(row===box.lastElementChild)):q.bottom;line.style.cssText=`left:${q.left}px;width:${q.width}px;top:${t}px`};
+    const tick=()=>{const d=y<90?-1:y>innerHeight-60?1:0;if(d){scrollBy(0,d*9);aim()}raf=requestAnimationFrame(tick)};
+    const move=e=>{if(e.pointerId!==id)return;y=e.clientY;if(!on){if(Math.abs(y-y0)<4)return;on=true;row.classList.add('dragging');document.body.classList.add('drag');document.body.append(line);tick()}aim()};
+    const end=ok=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',no);removeEventListener('keydown',esc,true);cancelAnimationFrame(raf);line.remove();row.classList.remove('dragging');document.body.classList.remove('drag');dragging=false;if(!(ok&&on&&place(row,k,ref)))reconcile()};
+    const up=e=>{if(e.pointerId===id)end(true)},no=e=>{if(e.pointerId===id)end(false)},esc=e=>{if(e.key==='Escape')end(false)};
+    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',no);addEventListener('keydown',esc,true)};return b}
 
 function render(){
   cur.p.forEach(o=>o.photos||=[]);cur.r.forEach(o=>{if(!BUS.includes(o.bu)&&o.bu!=='')o.bu=guess(o.title||'')});
   const w=cur,R=$('report');document.title='設計專案週報_'+w.id;
   const head=el('header','',el('div','',ed(w,'title','h1'),ed(w,'subtitle','div','subtitle')),el('div','meta',el('div','','報告人｜',ed(w,'reporter','b')),el('div','','單位｜',ed(w,'unit','b')),el('div','','週次｜',el('b','',label(w.id)))));
   const s1=section('01','施工進行中／已排定項目',()=>w.c.push({title:'',k1:'施工時間',v1:'',k2:'備註',v2:'',status:'待確認'}));
-  s1.append(el('div','cards',...w.c.map((o,i)=>el('article','card',el('div','index',pad(i+1)),el('div','',ed(o,'title','div','card-title','施工項目名稱'),el('div','details',el('span','',ed(o,'k1','span'),'｜',ed(o,'v1','b')),el('span','',ed(o,'k2','span'),'｜',ed(o,'v2','b')))),el('div','',status(o),del('此項目',drop(w.c,o)))))));
+  s1.append(el('div','cards',...w.c.map((o,i)=>own(o,'article','card',el('div','gidx',grip(o,'c'),el('div','index',pad(i+1))),el('div','',ed(o,'title','div','card-title','施工項目名稱'),el('div','details',el('span','',ed(o,'k1','span'),'｜',ed(o,'v1','b')),el('span','',ed(o,'k2','span'),'｜',ed(o,'v2','b')))),el('div','',status(o),del('此項目',drop(w.c,o)))))));
   const s2=section('02','執行中項目',()=>w.p.push({name:'',scope:'',text:'',pct:0,node:'',status:'執行中',photos:[]}));
   s2.append(table('pt',['專案名稱','目前進度','預計節點','照片紀錄'],w.p.map(o=>{
     const fill=el('i'),num=el('span','pct'),pr=el('div','progress',fill),show=()=>{fill.style.width=o.pct+'%';num.textContent=o.pct+'%'};show();
     if(!VIEW){const r=el('input');r.type='range';r.min=0;r.max=100;r.step=5;r.value=o.pct;r.setAttribute('aria-label','進度百分比');r.oninput=()=>{o.pct=+r.value;show();changed()};pr.append(r)}
-    return el('tr','',el('td','',ed(o,'name','b','','專案名稱'),ed(o,'scope','div','','專案範圍'),del('此專案',()=>{dead.push(...o.photos);drop(w.p,o)()})),el('td','',ed(o,'text','div','','目前進度'),el('div','bar',pr,num)),el('td','',el('div','',ed(o,'node','b','','預計日期')),status(o)),photoCell(o))})));
-  const sum=el('div','summary',el('div','metric',el('strong','',String(w.c.length)),el('span','','施工／待施工')),el('div','metric',el('strong','',String(w.p.length)),el('span','','執行中專案')),el('div','metric',ed(w,'mv','strong','','日期'),ed(w,'ml','span')));
+    return own(o,'tr','',el('td','',el('div','gname',grip(o,'p'),ed(o,'name','b','','專案名稱',recount)),ed(o,'scope','div','','專案範圍'),del('此專案',()=>{dead.push(...o.photos);drop(w.p,o)()})),el('td','',ed(o,'text','div','','目前進度'),el('div','bar',pr,num)),el('td','',el('div','',ed(o,'node','b','','例：1/4 定稿',recount)),status(o)),photoCell(o))})));
+  const sum=summary(w);
   const s3=section('03','本週執行成果與進度追蹤',null,'sec3');let no=0;
-  const item=o=>{no++;return el('tr','',el('td','',el('div','rec-top',el('div','rec-title',el('span','',`${no}.`),ed(o,'title','div','','項目名稱')),mover(o),status(o)),del('此項目',()=>{dead.push(...o.photos);drop(w.r,o)()})),el('td','',ed(o,'text','div','','執行成果與進度')),photoCell(o))};
+  const item=o=>{no++;return own(o,'tr','',el('td','',el('div','rec-top',el('div','rec-title',grip(o,'r'),el('span','',`${no}.`),ed(o,'title','div','','項目名稱')),mover(o),status(o)),del('此項目',()=>{dead.push(...o.photos);drop(w.r,o)()})),el('td','',ed(o,'text','div','','執行成果與進度')),photoCell(o))};
   s3.append(table('rt',['項目／狀態','執行成果與進度','照片紀錄'],[...BUS,''].flatMap(bu=>{const list=w.r.filter(o=>o.bu===bu);if(!list.length&&(!bu||VIEW))return[];
     const h=el('div','',bu||'未分類',el('small','',`${list.length} 項`));if(!VIEW&&bu){const b=el('button','add','＋新增');b.setAttribute('aria-label',`新增${bu}項目`);b.onclick=()=>{w.r.push({bu,title:'',status:'待處理',text:'',photos:[]});changed();render()};h.append(b)}
-    const td=el('td','',h);td.colSpan=3;return[el('tr','group'+(list.length?'':' none'),td),...list.map(item)]})));
+    const td=el('td','',h);td.colSpan=3;const gr=el('tr','group'+(list.length?'':' none'),td);gr.dataset.bu=bu;return[gr,...list.map(item)]})));
   R.replaceChildren(head,s1,s2,sum,s3,ed(w,'note','div','note','備註'));
   if(!SHARED)fillWeeks();
 }
