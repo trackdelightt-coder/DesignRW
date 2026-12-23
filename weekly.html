@@ -41,7 +41,7 @@ table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}th{b
 .note{margin-top:15px;border-top:1px solid var(--line);padding-top:9px;color:var(--muted);font-size:11px}
 .hint{text-align:center;color:#626973;font-size:12px;margin:8px auto 24px;padding:0 16px}
 .delete{display:none;color:#9b1c1c;background:#fee2e2;padding:2px 7px;font-size:11px;margin:4px 0 0 4px}.editing .delete{display:inline-block}
-.lightbox{display:none;position:fixed;inset:0;z-index:100;background:#000e;align-items:center;justify-content:center;padding:28px}.lightbox.open{display:flex}.lightbox img{max-width:95vw;max-height:86vh;object-fit:contain}.lightbox button{position:absolute;right:20px;top:14px;background:none;color:#fff;font-size:32px}.lightbox div{position:absolute;bottom:12px;color:#fff;font-size:14px}
+.lightbox{display:none;position:fixed;inset:0;z-index:100;background:#000e;align-items:center;justify-content:center;padding:28px}.lightbox.open{display:flex}.lightbox{overflow:hidden;touch-action:none;user-select:none}.lightbox img{max-width:95vw;max-height:80vh;object-fit:contain;cursor:grab;will-change:transform}.lightbox.drag img{cursor:grabbing}#lbClose{position:absolute;z-index:2;right:18px;top:12px;width:46px;height:46px;padding:0;border-radius:50%;background:#0009;color:#fff;font-size:30px;line-height:1}#lbCap{position:absolute;z-index:1;top:18px;left:20px;right:80px;color:#fff;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}#lbBar{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#1f2329e6;color:#fff;white-space:nowrap;touch-action:auto}#lbBar button{padding:6px 12px}#lbBar input{width:min(220px,24vw);accent-color:var(--accent)}#zPct{min-width:46px;text-align:center;font-size:13px;font-weight:700}
 dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0007}dialog h2{margin:0 0 12px;font-size:18px}dialog p{font-size:13px;color:#4b5563;margin:8px 0}dialog label{display:block;margin:10px 0;font-size:14px}dialog input[type=date]{padding:6px 8px;border:1px solid #aeb4bc;border-radius:6px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.actions button:not(.primary){background:#edf0f3}
 .view .edit-only,.shared .cloud-only,.out .toolbar,.out .page,.out .hint{display:none!important}
 #login{display:none;width:min(380px,92vw);margin:12vh auto;padding:28px;background:#fff;border-radius:10px;border-top:4px solid var(--accent);box-shadow:0 5px 30px #0002}.out #login{display:block}#login h1{font-size:22px;margin-bottom:14px}#login label{display:block;margin:12px 0;font-size:14px}#login input{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid #aeb4bc;border-radius:6px}#login button{width:100%;margin-top:8px}#loginMsg{min-height:22px;margin:10px 0 0;font-size:13px;color:var(--red)}
@@ -68,7 +68,7 @@ dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-s
 <main class="page" id="report"></main>
 <div class="hint edit-only">點文字就能修改，拖曳進度條可調整百分比，按照片右上角的 × 可刪除照片；內容自動存到雲端，換電腦登入就看得到。</div>
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
-<div class="lightbox" id="lightbox"><button aria-label="關閉">×</button><img id="lbImg" alt=""><div id="lbCap"></div></div>
+<div class="lightbox" id="lightbox"><button id="lbClose" aria-label="關閉">×</button><img id="lbImg" alt="" draggable="false"><div id="lbCap"></div><nav id="lbBar"><button id="zOut" aria-label="縮小">－</button><input id="zRange" type="range" min="50" max="500" step="5" value="100" aria-label="照片大小"><button id="zIn" aria-label="放大">＋</button><output id="zPct">100%</output><button id="zFit">符合畫面</button></nav></div>
 <dialog id="busy"><p id="busyMsg" role="status" style="font-size:15px;margin:0"></p></dialog>
 <dialog id="dlg"><h2>開新的一週</h2>
   <label>選那一週的任何一天<br><input type="date" id="dlgDate"></label><p id="dlgLabel"></p>
@@ -183,9 +183,23 @@ function fillWeeks(){const ids=[...new Set([...weeks.keys(),cur.id])].sort().rev
 /* ---------- 照片 ---------- */
 async function addPhotos(o,files){const bad=[],fail=[];await work('上傳照片中…',async say=>{let n=0;for(const f of files){say(`上傳照片中… ${++n}／${files.length}`);let src;try{src=await shrink(f)}catch(e){bad.push(f.name);continue}try{o.photos.push({id:await putPic(cur.id,src),name:f.name.replace(/\.[^.]+$/,'')});changed()}catch(e){fail.push(f.name)}}});render();if(bad.length)alert('這些檔案無法讀取，請先轉成 JPG 或 PNG：\n'+bad.join('\n'));if(fail.length)alert('這些照片沒有上傳成功，請檢查網路後再加一次：\n'+fail.join('\n'))}
 async function shrink(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let out;for(const q of[.78,.65,.5,.35,.2]){out=c.toDataURL('image/jpeg',q);if(out.length<900000)return out}throw new Error('too big')}finally{URL.revokeObjectURL(url)}}
-function zoom(p){const u=srcOf(p);if(!u)return;$('lbImg').src=u;$('lbCap').textContent=p.name||'';$('lightbox').classList.add('open')}
-$('lightbox').onclick=e=>{if(e.target.id!=='lbImg')$('lightbox').classList.remove('open')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lightbox').classList.remove('open')});
+function zoom(p){const u=srcOf(p);if(!u)return;$('lbImg').src=u;$('lbCap').textContent=p.name||'';$('lightbox').classList.add('open');zoomReset();document.activeElement?.blur()}
+const Z={k:1,x:0,y:0,pts:new Map(),moved:false};
+function zoomTo(k,cx=innerWidth/2,cy=innerHeight/2){k=Math.min(5,Math.max(.5,k));const px=cx-innerWidth/2,py=cy-innerHeight/2;Z.x=px-(px-Z.x)*k/Z.k;Z.y=py-(py-Z.y)*k/Z.k;Z.k=k;zoomDraw()}
+function zoomDraw(){const im=$('lbImg'),mx=Z.k>1?im.offsetWidth*Z.k/2:0,my=Z.k>1?im.offsetHeight*Z.k/2:0;Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y));im.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.k})`;$('zRange').value=Z.k*100;$('zPct').textContent=Math.round(Z.k*100)+'%'}
+function zoomReset(){Z.k=1;Z.x=Z.y=0;zoomDraw()}
+function zoomClose(){$('lightbox').classList.remove('open','drag');Z.pts.clear()}
+$('zIn').onclick=()=>zoomTo(Z.k+.25);$('zOut').onclick=()=>zoomTo(Z.k-.25);$('zFit').onclick=zoomReset;$('zRange').oninput=e=>zoomTo(e.target.value/100);$('lbClose').onclick=zoomClose;
+{const L=$('lightbox'),gap=()=>{const[a,b]=[...Z.pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+L.addEventListener('wheel',e=>{e.preventDefault();zoomTo(Z.k*Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.0018),e.clientX,e.clientY)},{passive:false});
+L.addEventListener('pointerdown',e=>{if(e.target.closest('#lbBar,#lbClose'))return;if(!Z.pts.size)Z.moved=false;Z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});L.setPointerCapture(e.pointerId);L.classList.add('drag');Z.hit=e.target.id==='lbImg'||(Z.pts.size>1)});
+L.addEventListener('pointermove',e=>{const p=Z.pts.get(e.pointerId);if(!p)return;const two=Z.pts.size===2,was=two&&gap(),dx=e.clientX-p.x,dy=e.clientY-p.y;if(!Z.moved&&!two&&Math.hypot(dx,dy)<4)return;Z.moved=true;p.x=e.clientX;p.y=e.clientY;
+  if(two){const[a,b]=[...Z.pts.values()];Z.x+=dx/2;Z.y+=dy/2;zoomTo(Z.k*gap()/(was||1),(a.x+b.x)/2,(a.y+b.y)/2)}else{Z.x+=dx;Z.y+=dy;zoomDraw()}});
+const up=e=>{if(!Z.pts.delete(e.pointerId))return;if(!Z.pts.size){L.classList.remove('drag');if(e.type==='pointerup'&&!Z.moved&&!Z.hit)zoomClose()}};
+L.addEventListener('pointerup',up);L.addEventListener('pointercancel',up);
+L.addEventListener('dblclick',e=>{if(e.target.closest('#lbBar,#lbClose')||!Z.hit)return;Z.k>1.05?zoomReset():zoomTo(2.5,e.clientX,e.clientY)})}
+addEventListener('resize',()=>{if($('lightbox').classList.contains('open'))zoomDraw()});
+document.addEventListener('keydown',e=>{if(!$('lightbox').classList.contains('open'))return;if(e.key==='Escape')zoomClose();else if(e.key==='+'||e.key==='=')zoomTo(Z.k+.25);else if(e.key==='-')zoomTo(Z.k-.25);else if(e.key==='0')zoomReset()});
 
 /* ---------- 週次 ---------- */
 async function go(id){if(!await flush()){alert('目前這週還沒存到雲端，先不切換。請檢查網路後再試。');fillWeeks();return}cur=weeks.get(id)||cur;render();scrollTo(0,0)}
