@@ -58,6 +58,9 @@ dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-s
 #login{display:none;width:min(380px,92vw);margin:12vh auto;padding:28px;background:#fff;border-radius:10px;border-top:4px solid var(--accent);box-shadow:0 5px 30px #0002}.out #login{display:block}#login h1{font-size:22px;margin-bottom:14px}#login label{display:block;margin:12px 0;font-size:14px}#login input{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid #aeb4bc;border-radius:6px}#login button{width:100%;margin-top:8px}#loginMsg{min-height:22px;margin:10px 0 0;font-size:13px;color:var(--red)}
 .photo img:not([src]){opacity:.3}
 @page{size:A4 landscape;margin:11mm 14mm}
+.toolbar .toollink{color:#fff;font-size:13px;font-weight:700;text-decoration:none;opacity:.85;padding:6px 4px}.toolbar .toollink:hover{opacity:1;text-decoration:underline}.shared .toollink,.out .toollink{display:none}
+dialog.pm{width:min(640px,94vw);max-height:86vh;overflow:auto}#pmList h3{font-size:14px;margin:14px 0 6px;color:#3D2D68;border-bottom:1px solid #e5e7eb;padding-bottom:4px}#pmList h3 small{font-weight:400;color:#6b7280;margin-left:6px}
+.pm-row{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-radius:6px;margin:0!important;font-size:13.5px!important}.pm-row:hover{background:#f6f4fb}.pm-row input{margin-top:3px}.pm-row b{display:block}.pm-row span{display:block;color:#4b5563;font-size:12.5px;white-space:pre-line}.pm-row em{font-style:normal;font-size:11.5px;color:#b45309;margin-left:6px}.pm-row.has{opacity:.6}.pm-tip{font-size:12px!important}
 @media print{.status.ask::before{animation:none}.pick::after{content:none}html,body{background:#fff}.toolbar,.hint,.delete,.upload,.add,.grip,#dropLine,.move,.group.none,.lightbox,dialog{display:none!important}.page{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}[contenteditable]{background:transparent!important;box-shadow:none!important}.status[contenteditable]{background:#fff0db!important}.status.ok[contenteditable]{background:#e9f7ef!important}.status.bad[contenteditable]{background:#fee2e2!important}[contenteditable]:empty::before{content:""}.sec3{break-before:page;margin-top:0}.head{break-after:avoid}}
 @media screen and (max-width:820px){.page{width:100%;min-height:0;margin:0;padding:22px 16px;box-shadow:none}header{grid-template-columns:1fr}.meta{text-align:left}.toolbar{position:static}thead{display:none}tr,td{display:block;width:100%}tr{margin-bottom:12px}}
 @media(max-width:560px){#lbBar{gap:4px;padding:7px 8px}#lbBar button{padding:6px 8px;font-size:13px}#lbBar input{width:14vw}#zPct{min-width:38px}}
@@ -71,6 +74,8 @@ dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-s
   <button class="primary" id="bPrint">列印／另存 PDF</button>
   <label>照片 <select id="picSize" aria-label="表格裡的照片大小"><option value="">小（不撐高表格）</option><option value="m">中</option><option value="l">大</option></select></label>
   <button class="cloud-only" id="bShare">匯出給別人看</button>
+  <button class="primary edit-only" id="bPm" title="從「執行長室｜設計專案管理表」自動整理這週的內容">⇣ 帶入專案管理表</button>
+  <a class="toollink" href="https://trackdelightt-coder.github.io/project/" target="_blank" rel="noopener">專案管理表 ↗</a>
   <button class="edit-only" id="bDel">刪除項目</button>
   <button class="quiet cloud-only" id="bBackup">備份全部</button>
   <button class="quiet edit-only" id="bRestore">還原備份</button>
@@ -88,6 +93,12 @@ dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-s
   <label><input type="checkbox" id="dlgCarry" checked> 帶入目前這週的未完成項目</label>
   <p>「已完成、已驗收、已結案、已取消」的項目和所有照片不會帶入。目前這週會完整保留。</p>
   <div class="actions"><button id="dlgNo">取消</button><button class="primary" id="dlgYes">建立</button></div>
+</dialog>
+<dialog id="pmDlg" class="pm"><h2>從專案管理表帶入</h2>
+  <p id="pmInfo"></p>
+  <div id="pmList"></div>
+  <p class="pm-tip">帶入後都可以再自己改。已經在週報裡的（名稱相同）預設不勾，避免重複。</p>
+  <div class="actions"><button id="pmNo">取消</button><button class="primary" id="pmYes">加入勾選的項目</button></div>
 </dialog>
 <script type="application/json" id="shared"></script>
 <script>
@@ -310,6 +321,64 @@ $('dlgYes').onclick=async()=>{const id=monday($('dlgDate').value);$('dlg').close
     weeks.set(id,n);cur=n;render();scrollTo(0,0);changed();await flush()}else go(id)};
 $('bDelWeek').onclick=async()=>{if(!confirm(`確定刪除 ${label(cur.id)} 整週的內容和照片？所有電腦都會看不到，刪除後無法復原。`))return;clearTimeout(timer);while(saving)await saving;clearTimeout(timer);dirty=false;draft(null);const w=cur,ids=refs(w);
   await work('刪除中…',async()=>{try{if(w.rev)await limit(F.deleteDoc(ref(WEEKS,w.id)))}catch(e){alert('刪除失敗，請檢查網路後再試。');return}remote.delete(w.id);weeks.delete(w.id);cur=null;ids.forEach(killPic);state('已刪除')})};
+
+/* ---------- 從「執行長室｜設計專案管理表」帶入：自動整理成草稿，再自己改 ---------- */
+const PM_API='https://script.google.com/macros/s/AKfycby6YXSQcu8B2UoixocuK35NYFqOkfYTHknaezodxTc87eb5UEay7IhGfjA6hnlo5k6YLg/exec';
+const pmUnit=u=>/艾瑪特/.test(u||'')?'艾瑪特':/JC/i.test(u||'')?'JC':/佳瑪/.test(u||'')?'佳瑪':'';
+const pmMD=d=>d?`${d.getMonth()+1}/${d.getDate()}`:'';
+const pmWk=d=>`${pmMD(d)}（${'日一二三四五六'[d.getDay()]}）`;
+const pmNorm=t=>String(t||'').replace(/[\s－\-—_｜|：:()（）]/g,'');
+/* 從專案名稱抓店名和簡稱：1006新莊店外梯處優化 → 新莊、外梯處優化 */
+function pmStore(p,stores){const nm=String(p.name||'');let st=null;
+  for(const x of (stores||[]).filter(x=>!x.unit||x.unit===p.unit).sort((a,b)=>b.name.length-a.name.length)){const i=nm.indexOf(x.name+'店');if(i>=0){st={name:x.name,cut:i+x.name.length+1};break}}
+  if(!st){const m=nm.match(/^(\d{3,4})?\s*([^\d\s_\-｜|()（）\/]{2,3})店/);st=m?{name:m[2],cut:m.index+m[0].length}:{name:String(p.tab).replace(/\d+月$|-\d+$/,''),cut:0}}
+  st.short=nm.slice(st.cut).replace(/^\d{3,4}/,'').replace(/^[\s_\-｜|:：]+/,'').trim()||nm;return st}
+function pmDraft(D,wid){
+  const ws=parse(wid),we=parse(plus(wid,7)),now=new Date();now.setHours(0,0,0,0);
+  const day=v=>dateOf(v,wid),inWeek=d=>d&&d>=ws&&d<we,out={c:[],p:[],r:[]};
+  const LOG=(D.log||[]).filter(x=>x.ts>=+ws&&x.ts<+we);
+  for(const p of D.projects||[]){
+    const st=pmStore(p,D.stores),bu=pmUnit(p.unit),full=`${bu==='JC'?'JC':bu}${st.name}店－${st.short}`;
+    const live=(p.items||[]).filter(it=>!it.cancelled&&it.no!=='其他'),n=live.length;
+    const given=live.filter(it=>it.given).length,built=live.filter(it=>it.build==='已完工').length,ok=live.filter(it=>it.accept==='合格'||it.recheck==='合格').length;
+    const entry=day(p.entry),fin=day(p.finish),due=day(p.due);
+    if(p.status==='進行中'&&n){
+      if(given<n){   // 還在設計：放「執行中項目」
+        const wait=live.filter(it=>!it.given).map(it=>it.name).slice(0,4);
+        out.p.push({name:full,scope:`(${n} 項)`,text:`已給檔 ${given}/${n}`+(wait.length?`\n待給檔：${wait.join('、')}${n-given>wait.length?' 等':''}`:''),pct:Math.round(given/n*20)*5,node:due?`${pmMD(due)} 給檔`:fin?`${pmMD(fin)} 完工`:'',status:'設計中',photos:[]});
+      }else if(built<n){   // 設計都給了、還沒施工完：放「施工進行中／已排定」
+        const late=fin&&fin<now,on=entry&&entry<=now;
+        out.c.push({title:full,k1:'施工時間',v1:entry?pmWk(entry)+(fin&&+fin!==+entry?'～'+pmWk(fin):''):fin?'～'+pmWk(fin):'待排定',k2:'備註',v2:`施工 ${built}/${n} 完成`,status:late?'已延誤':on?'施工中':entry?'已排定':'待排程'});
+      }
+    }
+    // 本週成果：這週有更新的項目（從更新紀錄＋實際給檔／施工日期）
+    const ev={},add=(no,d,t)=>{(ev[no]=ev[no]||[]).some(x=>x.t===t)||ev[no].push({d,t})};
+    for(const x of LOG.filter(x=>x.tab===p.tab)){const d=new Date(x.ts);
+      if(x.field==='驗收結果'&&x.val)add(x.no,d,x.val==='合格'?'驗收合格':'驗收'+x.val);
+      else if(x.field==='複驗結果'&&x.val)add(x.no,d,'複驗'+x.val);
+      else if(x.field==='施工進度'&&x.val==='已完工')add(x.no,d,'施工完成');
+      else if(x.field==='設計狀態'&&/已簽核|已給檔/.test(x.val))add(x.no,d,x.val==='已簽核'?'設計簽核':'設計給檔');
+      else if(x.field==='給檔'&&x.val==='已勾')add(x.no,d,'設計給檔');
+      else if(x.field==='專案狀態'&&x.val==='結案')add('_',d,'專案結案');}
+    for(const it of live){const g=day(it.givenDate),b=day(it.buildDate);if(inWeek(g)&&it.given)add(it.no,g,'設計給檔');if(inWeek(b)&&it.build==='已完工')add(it.no,b,'施工完成')}
+    const keys=Object.keys(ev);if(!keys.length)continue;
+    const nameOf=no=>(p.items||[]).find(it=>String(it.no)===String(no))?.name||'';
+    const lines=keys.filter(k=>k!=='_').sort((a,b)=>+a-+b).map(no=>{const L=ev[no].sort((a,b)=>a.d-b.d),it=(p.items||[]).find(it=>String(it.no)===String(no));
+      return `#${no} ${nameOf(no)}｜${L.map(x=>pmMD(x.d)+' '+x.t).join('、')}`+(it&&it.accept==='需改善'&&it.recheck!=='合格'&&it.issue?`（${it.issue}）`:'')});
+    const all=keys.flatMap(k=>ev[k].map(x=>x.t)),bad=live.some(it=>it.accept==='需改善'&&it.recheck!=='合格');
+    const status=ev._?'已結案':bad?'待修正':all.some(t=>/驗收合格|複驗合格/.test(t))&&ok>=n?'已驗收':all.some(t=>/施工完成/.test(t))&&built>=n?'已完成':all.every(t=>/設計/.test(t))?(given>=n?'待施工':'設計中'):'執行中';
+    out.r.push({bu,title:`${st.name}店－${st.short}`,status,text:(ev._?'本週結案。\n':'')+lines.join('\n'),photos:[]});
+  }
+  return out}
+$('bPm').onclick=async()=>{let D;try{D=await work('讀取專案管理表中…',async()=>{const u=`${PM_API}?from=${+parse(cur.id)}&to=${+parse(plus(cur.id,7))}`;const j=await limit(fetch(u,{cache:'no-store'}).then(r=>r.json()),45000);if(!j.ok)throw new Error(j.error||'讀取失敗');return j.data})}catch(e){return alert('連不上專案管理表，請稍後再試。\n'+(e.message||''))}
+  const d=pmDraft(D,cur.id),have=new Set([...cur.c.map(o=>o.title),...cur.p.map(o=>o.name),...cur.r.map(o=>o.title)].map(pmNorm)),pick=[];
+  const sec=(k,name,list,tt,sub)=>{if(!list.length)return[];return[el('h3','',name,el('small','',`${list.length} 項`)),...list.map(o=>{const t=tt(o),has=have.has(pmNorm(t)),cb=el('input');cb.type='checkbox';cb.checked=!has;pick.push({k,o,cb});
+    return el('label','pm-row'+(has?' has':''),cb,el('div','',el('b','',t,has?el('em','','已在週報中'):null),el('span','',sub(o))))})]};
+  $('pmList').replaceChildren(...sec('c','01 施工進行中／已排定',d.c,o=>o.title,o=>`${o.v1}｜${o.v2}｜${o.status}`),...sec('p','02 執行中項目（還在設計的案子）',d.p,o=>o.name,o=>`${o.text}｜節點 ${o.node||'－'}｜${o.pct}%`),...sec('r','03 本週執行成果（這週有更新的案子）',d.r,o=>o.title,o=>`${o.bu}｜${o.status}\n${o.text}`));
+  $('pmInfo').textContent=`週次 ${label(cur.id)}：整理出 ${pick.length} 項`+(pick.length?'，勾選要加入的：':'。這週專案管理表沒有可以帶入的內容。');
+  $('pmYes').disabled=!pick.length;$('pmYes').onclick=()=>{let n=0;for(const x of pick)if(x.cb.checked){cur[x.k].push(x.o);n++}$('pmDlg').close();if(n){changed();render();state(`已帶入 ${n} 項，記得看過再調整`)}};
+  $('pmDlg').showModal()};
+$('pmNo').onclick=()=>$('pmDlg').close();
 
 /* ---------- 匯出、備份 ---------- */
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
