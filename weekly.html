@@ -60,6 +60,8 @@ dialog{border:0;border-radius:10px;padding:22px 24px;width:min(440px,92vw);box-s
 .photo img:not([src]){opacity:.3}
 @page{size:A4 landscape;margin:11mm 14mm}
 .toolbar .toollink{color:#fff;font-size:13px;font-weight:700;text-decoration:none;opacity:.85;padding:6px 4px}.toolbar .toollink:hover{opacity:1;text-decoration:underline}.shared .toollink,.out .toollink{display:none}
+.pk-sec{border:1px solid #e5e7eb;border-radius:8px;margin:8px 0;padding:4px 8px;max-height:260px;overflow:auto}.pk-h{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:#fff;padding:4px 0}.pk-h small{color:#6b7280}.pk-all{margin-left:auto;font-size:12px;padding:2px 10px}
+.pk-row{display:flex!important;align-items:center;gap:8px;padding:4px 2px;margin:0!important;font-size:13.5px!important;border-top:1px solid #f3f4f6}.pk-row .pk-t{flex:1}.pk-row .pk-s{font-size:11.5px;color:#6b7280;white-space:nowrap}.pk-row.done .pk-t{color:#9ca3af}#dlg{width:min(600px,94vw);max-height:90vh;overflow:auto}.dlg-ph{font-size:13px!important}
 dialog.pm{width:min(640px,94vw);max-height:86vh;overflow:auto}#pmList h3{font-size:14px;margin:14px 0 6px;color:#3D2D68;border-bottom:1px solid #e5e7eb;padding-bottom:4px}#pmList h3 small{font-weight:400;color:#6b7280;margin-left:6px}
 .pm-row{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-radius:6px;margin:0!important;font-size:13.5px!important}.pm-row:hover{background:#f6f4fb}.pm-row input{margin-top:3px}.pm-row b{display:block}.pm-row span{display:block;color:#4b5563;font-size:12.5px;white-space:pre-line}.pm-row em{font-style:normal;font-size:11.5px;color:#b45309;margin-left:6px}.pm-row.has{opacity:.6}.pm-tip{font-size:12px!important}
 .ntb{display:inline-flex;align-items:center;gap:4px;margin-top:8px;border:1px solid #f3c99b;background:#fff7ed;color:#9a3412;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}.ntb:hover{background:#ffedd5}.ntb.done{border-color:#bbf7d0;background:#f0fdf4;color:#166534}
@@ -112,8 +114,10 @@ dialog.ntm{width:min(640px,94vw);max-height:88vh;overflow:auto}.ntm-card{border:
 <dialog id="busy"><p id="busyMsg" role="status" style="font-size:15px;margin:0"></p></dialog>
 <dialog id="dlg"><h2>開新的一週</h2>
   <label>選那一週的任何一天<br><input type="date" id="dlgDate"></label><p id="dlgLabel"></p>
-  <label><input type="checkbox" id="dlgCarry" checked> 帶入目前這週的未完成項目</label>
-  <p>「已完成、已驗收、已移交、已結案、已取消」的項目和所有照片不會帶入。目前這週會完整保留。</p>
+  <label><input type="checkbox" id="dlgCarry" checked> 從目前這週帶入項目（自己勾要保留哪些）</label>
+  <div id="dlgPick"></div>
+  <label class="dlg-ph"><input type="checkbox" id="dlgPhotos"> 勾選的項目連照片一起帶入</label>
+  <p>未完成的預設打勾；「已完成、已驗收、已移交、已結案、已取消」預設不勾，要留也可以自己勾。目前這週會完整保留。</p>
   <div class="actions"><button id="dlgNo">取消</button><button class="primary" id="dlgYes">建立</button></div>
 </dialog>
 <dialog id="pmDlg" class="pm"><h2>從專案管理表帶入</h2>
@@ -354,10 +358,20 @@ async function go(id){if(!await flush()){alert('目前這週還沒存到雲端�
 $('weekSel').onchange=e=>go(e.target.value);
 const showDate=()=>{const v=$('dlgDate').value;if(!v){$('dlgLabel').textContent='請選日期';$('dlgYes').disabled=true;return}const id=monday(v),has=weeks.has(id);$('dlgYes').disabled=false;$('dlgYes').textContent=has?'前往這一週':'建立';$('dlgLabel').textContent='週次：'+label(id)+(has?'（已經有這一週，會直接切換過去）':'')};
 $('dlgDate').oninput=showDate;
-$('bNew').onclick=()=>{$('dlgDate').value=plus([...weeks.keys()].sort().pop(),7);showDate();$('dlg').showModal()};
+// 新的一週：列出這週每一項讓你勾要不要帶過去
+const KEEP=o=>!/^(已完成|完成|已驗收|已移交|已結案|結案|已取消|取消)/.test((o.status||'').trim());
+function pickList(){const box=$('dlgPick'),on=$('dlgCarry').checked;box.hidden=!on;$('dlgPhotos').parentNode.hidden=!on;if(!on)return;
+  const sec=[['r','03 本週執行成果與進度追蹤',o=>o.title],['c','01 施工進行中／已排定',o=>o.title],['p','02 執行中項目',o=>o.name]];
+  box.replaceChildren(...sec.filter(([k])=>cur[k].length).map(([k,name,tt])=>{const rows=cur[k].map((o,i)=>{const cb=el('input');cb.type='checkbox';cb.checked=KEEP(o);cb.dataset.k=k;cb.dataset.i=i;
+      return el('label','pk-row'+(KEEP(o)?'':' done'),cb,el('span','pk-t',(o.bu?o.bu+'｜':'')+((tt(o)||'').trim()||'（未命名）')),el('span','pk-s',o.status||''))});
+    const all=el('button','pk-all','全選');all.type='button';all.onclick=()=>{const L=rows.map(r=>r.firstChild),v=!L.every(c=>c.checked);L.forEach(c=>c.checked=v);all.textContent=v?'全不選':'全選'};
+    return el('div','pk-sec',el('div','pk-h',el('b','',name),el('small','',`${cur[k].length} 項`),all),...rows)}));
+  if(!box.children.length)box.append(el('p','','這週沒有項目可以帶入。'))}
+$('dlgCarry').onchange=pickList;
+$('bNew').onclick=()=>{$('dlgDate').value=plus([...weeks.keys()].sort().pop(),7);showDate();$('dlgCarry').checked=true;$('dlgPhotos').checked=false;pickList();$('dlg').showModal()};
 $('dlgNo').onclick=()=>$('dlg').close();
 $('dlgYes').onclick=async()=>{const id=monday($('dlgDate').value);$('dlg').close();
-  if(!weeks.has(id)){if(!await flush()){alert('目前這週還沒存到雲端，尚未建立新的一週。');return}const n=structuredClone(cur),keep=o=>!/^(已完成|完成|已驗收|已移交|已結案|結案|已取消|取消)/.test((o.status||'').trim()),yes=$('dlgCarry').checked;n.id=id;n.rev=0;delete n.saveId;for(const k of['c','p','r'])n[k]=yes?n[k].filter(keep):[];[...n.p,...n.r].forEach(o=>o.photos=[]);if(!yes)n.mv='';
+  if(!weeks.has(id)){if(!await flush()){alert('目前這週還沒存到雲端，尚未建立新的一週。');return}const yes=$('dlgCarry').checked,sel={c:new Set(),p:new Set(),r:new Set()};$('dlgPick').querySelectorAll('input:checked').forEach(c=>sel[c.dataset.k].add(+c.dataset.i));const n=structuredClone(cur);n.id=id;n.rev=0;delete n.saveId;for(const k of['c','p','r'])n[k]=yes?n[k].filter((o,i)=>sel[k].has(i)):[];if(!$('dlgPhotos').checked||!yes)[...n.p,...n.r].forEach(o=>o.photos=[]);if(!yes)n.mv='';
     weeks.set(id,n);cur=n;render();scrollTo(0,0);changed();await flush()}else go(id)};
 $('bDelWeek').onclick=async()=>{if(!confirm(`確定刪除 ${label(cur.id)} 整週的內容和照片？所有電腦都會看不到，刪除後無法復原。`))return;clearTimeout(timer);while(saving)await saving;clearTimeout(timer);dirty=false;draft(null);const w=cur,ids=refs(w);
   await work('刪除中…',async()=>{try{if(w.rev)await limit(F.deleteDoc(ref(WEEKS,w.id)))}catch(e){alert('刪除失敗，請檢查網路後再試。');return}remote.delete(w.id);weeks.delete(w.id);cur=null;ids.forEach(killPic);state('已刪除')})};
