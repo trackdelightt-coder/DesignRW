@@ -32,7 +32,8 @@ section{margin-top:17px}.head{display:flex;align-items:center;justify-content:sp
 .pick{position:relative;cursor:pointer}.pick::after{content:' ▾';font-size:9px;opacity:.7}.pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px}.pick:focus-within{outline:2px solid #e4bd54}.status.ok{background:#e9f7ef;color:var(--green)}.status.bad{background:#fee2e2;color:var(--red)}
 table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}th{background:#333941;color:#fff;text-align:left;padding:7px 9px}td{border:1px solid var(--line);padding:8px 9px;vertical-align:top}tr{break-inside:avoid}
 .pt th:nth-child(1){width:20%}.pt th:nth-child(2){width:30%}.pt th:nth-child(3){width:14%}
-.rt th:nth-child(1){width:29.3%}.rt th:nth-child(2){width:34.9%}
+.rt th:nth-child(1){width:24%}.rt th:nth-child(2){width:28%}.rt th:nth-child(3){width:20%}
+.rt .dec{color:#7c2d12}.rt .dec:empty::before{color:#c4a484}
 .bar{display:flex;align-items:center;gap:8px;margin-top:7px}.progress{position:relative;flex:1;height:7px;background:#e6e9ed;border-radius:99px}.progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .progress input{position:absolute;left:0;top:-8px;width:100%;height:23px;margin:0;opacity:0;cursor:ew-resize}.progress:focus-within{box-shadow:0 0 0 2px #e4bd54}.pct{width:34px;text-align:right;font-size:11px;font-weight:700;color:#4b5563}
 .rec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:5px}.rec-title{display:flex;gap:4px;font-weight:800;flex:1}.rec-title>:last-child{flex:1}
@@ -258,10 +259,10 @@ function render(){
     return own(o,'tr','',el('td','',el('div','gname',grip(o,'p'),ed(o,'name','b','','專案名稱',recount)),ed(o,'scope','div','','專案範圍'),del('此專案',()=>{dead.push(...o.photos);drop(w.p,o)()})),el('td','',ed(o,'text','div','','目前進度'),el('div','bar',pr,num)),el('td','',el('div','',ed(o,'node','b','','例：1/4 定稿',recount)),status(o)),photoCell(o))})));
   const sum=summary(w);
   const s3=section('03','本週執行成果與進度追蹤',null,'sec3');let no=0;
-  const item=o=>{no++;return own(o,'tr','',el('td','',el('div','rec-top',el('div','rec-title',grip(o,'r'),el('span','',`${no}.`),ed(o,'title','div','','項目名稱')),mover(o),status(o)),del('此項目',()=>{dead.push(...o.photos);drop(w.r,o)()})),el('td','',ed(o,'text','div','','執行成果與進度')),photoCell(o))};
-  s3.append(table('rt',['項目／狀態','執行成果與進度','照片紀錄'],[...BUS,''].flatMap(bu=>{const list=w.r.filter(o=>o.bu===bu);if(!list.length&&(!bu||VIEW))return[];
-    const h=el('div','',bu||'未分類',el('small','',`${list.length} 項`));if(!VIEW&&bu){const b=el('button','add','＋新增');b.setAttribute('aria-label',`新增${bu}項目`);b.onclick=()=>{w.r.push({bu,title:'',status:'待處理',text:'',photos:[]});changed();render()};h.append(b)}
-    const td=el('td','',h);td.colSpan=3;const gr=el('tr','group'+(list.length?'':' none'),td);gr.dataset.bu=bu;return[gr,...list.map(item)]})));
+  const item=o=>{no++;return own(o,'tr','',el('td','',el('div','rec-top',el('div','rec-title',grip(o,'r'),el('span','',`${no}.`),ed(o,'title','div','','項目名稱')),mover(o),status(o)),del('此項目',()=>{dead.push(...o.photos);drop(w.r,o)()})),el('td','',ed(o,'text','div','','執行成果與進度')),el('td','',ed(o,'dec','div','dec','決議方向')),photoCell(o))};
+  s3.append(table('rt',['項目／狀態','執行成果與進度','決議方向','照片紀錄'],[...BUS,''].flatMap(bu=>{const list=w.r.filter(o=>o.bu===bu);if(!list.length&&(!bu||VIEW))return[];
+    const h=el('div','',bu||'未分類',el('small','',`${list.length} 項`));if(!VIEW&&bu){const b=el('button','add','＋新增');b.setAttribute('aria-label',`新增${bu}項目`);b.onclick=()=>{w.r.push({bu,title:'',status:'待處理',text:'',dec:'',photos:[]});changed();render()};h.append(b)}
+    const td=el('td','',h);td.colSpan=4;const gr=el('tr','group'+(list.length?'':' none'),td);gr.dataset.bu=bu;return[gr,...list.map(item)]})));
   R.replaceChildren(head,s1,s2,sum,s3,ed(w,'note','div','note','備註'));
   if(!SHARED)fillWeeks();
 }
@@ -367,7 +368,7 @@ function pmDraft(D,wid){
       return `#${no} ${nameOf(no)}｜${L.map(x=>pmMD(x.d)+' '+x.t).join('、')}`+(it&&it.accept==='需改善'&&it.recheck!=='合格'&&it.issue?`（${it.issue}）`:'')});
     const all=keys.flatMap(k=>ev[k].map(x=>x.t)),bad=live.some(it=>it.accept==='需改善'&&it.recheck!=='合格');
     const status=ev._?'已結案':bad?'待修正':all.some(t=>/驗收合格|複驗合格/.test(t))&&ok>=n?'已驗收':all.some(t=>/施工完成/.test(t))&&built>=n?'已完成':all.every(t=>/設計/.test(t))?(given>=n?'待施工':'設計中'):'執行中';
-    out.r.push({bu,title:`${st.name}店－${st.short}`,status,text:(ev._?'本週結案。\n':'')+lines.join('\n'),photos:[]});
+    out.r.push({bu,title:`${st.name}店－${st.short}`,status,dec:'',text:(ev._?'本週結案。\n':'')+lines.join('\n'),photos:[]});
   }
   return out}
 $('bPm').onclick=async()=>{let D;try{D=await work('讀取專案管理表中…',async()=>{const u=`${PM_API}?from=${+parse(cur.id)}&to=${+parse(plus(cur.id,7))}`;const j=await limit(fetch(u,{cache:'no-store'}).then(r=>r.json()),45000);if(!j.ok)throw new Error(j.error||'讀取失敗');return j.data})}catch(e){return alert('連不上專案管理表，請稍後再試。\n'+(e.message||''))}
@@ -390,7 +391,7 @@ $('bBackup').onclick=async()=>{let parts=[[]],size=0;const add=j=>{if(size&&size
   try{await flush();await work('備份中…',async say=>{let n=0;for(const w of [...weeks.values()]){say(`備份中… ${++n}／${weeks.size} 週`);add(JSON.stringify(await full(w)))}})}catch(e){return alert('備份失敗，請檢查網路後再試。')}give()};
 $('bRestore').onclick=()=>$('restoreFile').click();
 function clean(w){const s=v=>typeof v==='string'?v:'',a=v=>Array.isArray(v)?v:[],pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,s(o[k])])),ph=o=>a(o.photos).filter(p=>/^data:image\//.test(p.src)).map(p=>({...pick(p,['src','name']),...(/^data:image\//.test(p.th)?{th:p.th}:{})}));if(!/^\d{4}-\d\d-\d\d$/.test(w.id)||monday(w.id)!==w.id)throw 0;
-  return{...pick(w,['id','title','subtitle','reporter','unit','mv','ml','note']),c:a(w.c).map(o=>pick(o,['title','k1','v1','k2','v2','status'])),p:a(w.p).map(o=>({...pick(o,['name','scope','text','node','status']),pct:Math.min(100,Math.max(0,+o.pct||0)),photos:ph(o)})),r:a(w.r).map(o=>({...pick(o,['title','status','text']),...(typeof o.bu==='string'?{bu:o.bu}:{}),photos:ph(o)}))}}
+  return{...pick(w,['id','title','subtitle','reporter','unit','mv','ml','note']),c:a(w.c).map(o=>pick(o,['title','k1','v1','k2','v2','status'])),p:a(w.p).map(o=>({...pick(o,['name','scope','text','node','status']),pct:Math.min(100,Math.max(0,+o.pct||0)),photos:ph(o)})),r:a(w.r).map(o=>({...pick(o,['title','status','text','dec']),...(typeof o.bu==='string'?{bu:o.bu}:{}),photos:ph(o)}))}}
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let list;try{const j=JSON.parse(await f.text());if(j.app!=='design-weekly-report')throw 0;list=j.weeks.map(clean);if(!list.length)throw 0}catch(x){return alert('這不是週報的備份檔，沒有更動任何內容。')}
   const dup=list.filter(w=>weeks.get(w.id)?.rev||(weeks.get(w.id)===cur&&dirty));if(!confirm(`備份內有 ${list.length} 週。`+(dup.length?`\n\n以下週次會被備份內容蓋掉：\n${dup.map(w=>label(w.id)).join('\n')}`:'')+'\n\n確定還原？'))return;
   if(!await flush())return alert('目前這週還沒存到雲端，先不還原。');let done=0;
