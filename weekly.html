@@ -433,7 +433,7 @@ function ntTo(){if(cur.mailTo)return cur.mailTo;const L=[...weeks.values()].sort
 function ntOpen(title,text,subj,list){ntList=list;ntSubj=subj;$('ntTitle').textContent=title;$('ntText').value=text;$('ntTo').value=ntTo();$('ntPdf').textContent='📎 PDF';$('ntDlg').showModal();$('ntText').focus()}
 $('ntTo').onchange=()=>{const v=$('ntTo').value.replace(/[,;；，、\s]+/g,',').replace(/^,|,$/g,'').replace(/,/g,', ');$('ntTo').value=v;if(cur.mailTo!==v){cur.mailTo=v;changed()}try{localStorage.setItem('weekly-mailto',v)}catch(e){}};
 /* 決議事項單：只印有決議的項目＋各自的照片，跳出列印 → 另存 PDF */
-async function ntPics(list){return work('準備照片中…',async say=>{const out=[];let k=0,all=list.reduce((n,o)=>n+(o.photos||[]).length,0);for(const o of list){const a=[];for(const p of o.photos||[]){say(`準備照片中… ${++k}／${all}`);let u=thumb(p);if(!u)try{u=await getPic(p.id)}catch(e){}if(u)a.push({u,cap:p.name&&!/^IMG|^image|\.(jpe?g|png|heic)$/i.test(p.name)?p.name:''})}out.push(a)}return out})}
+async function ntPics(list,big){return work('準備照片中…',async say=>{const out=[];let k=0,all=list.reduce((n,o)=>n+(o.photos||[]).length,0);for(const o of list){const a=[];for(const p of o.photos||[]){say(`準備照片中… ${++k}／${all}`);let u='';if(big)try{u=p.src||await getBig(p)}catch(e){}if(!u)u=thumb(p);if(!u)try{u=await getPic(p.id)}catch(e){}if(u)a.push({u,cap:p.name&&!/^IMG|^image|\.(jpe?g|png|heic)$/i.test(p.name)?p.name:''})}out.push(a)}return out})}
 $('ntPdf').onclick=async()=>{const list=ntList;let pics;
   try{pics=await ntPics(list)}catch(e){pics=list.map(()=>[])}
   const box=$('ntPrint'),by=[...BUS,''].map(b=>[b,list.map((o,i)=>[o,pics[i]]).filter(x=>(x[0].bu||'')===b)]).filter(x=>x[1].length);let n=0;
@@ -459,7 +459,7 @@ async function lineSend(t,b,label0){const mobile=/Android|iPhone|iPad|iPod/i.tes
 $('ntLine').onclick=()=>{ntDone();lineSend($('ntText').value,$('ntLine'),'LINE 傳送')};
 
 /* 決議圖片 JPG：直接畫在畫布上（手機寬 1080px），電腦會複製到剪貼簿＋下載，手機可直接分享到 LINE */
-async function ntJpg(list,btn){let pics;try{pics=await ntPics(list)}catch(e){pics=list.map(()=>[])}
+async function ntJpg(list,btn){let pics;try{pics=await ntPics(list,true)}catch(e){pics=list.map(()=>[])}
   const ims=await Promise.all(pics.map(a=>Promise.all(a.map(x=>new Promise(ok=>{const im=new Image();im.onload=()=>ok({im,cap:x.cap});im.onerror=()=>ok(null);im.src=x.u}))).then(L=>L.filter(Boolean))));
   const W=1080,P=48,CP=28,F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',cv=document.createElement('canvas'),g=cv.getContext('2d');
   const wrap=(t,w,font)=>{g.font=font;const out=[];for(const para of String(t||'').split('\n')){let line='';for(const ch of para){if(g.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}out.push(line)}return out};
@@ -478,11 +478,12 @@ async function ntJpg(list,btn){let pics;try{pics=await ntPics(list)}catch(e){pic
           y+=Math.ceil(ph.length/2)*(ch+(ph.some(q=>q.cap)?44:gap))}
         y+=CP-8;if(on){g.strokeStyle='#d1d5db';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x0,top,w0,y-top,14):g.rect(x0,top,w0,y-top);g.stroke()}y+=24}}
     g.font='400 24px '+F;txt(ntSign(),W-P-g.measureText(ntSign()).width,y+30,'400 24px '+F,'#555');return y+70};
-  cv.width=W;cv.height=draw(false);g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
-  // 簽名靠右要先量字寬
-  g.font='400 24px '+F;draw(true);
+  // 2 倍解析度（2160px 寬），放大看才清楚；太長的圖自動降一點，避免超過瀏覽器畫布上限
+  const H=draw(false),S=Math.max(1,Math.min(2,16000/H,Math.sqrt(16e6/(W*H))));
+  cv.width=Math.round(W*S);cv.height=Math.round(H*S);g.setTransform(S,0,0,S,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);draw(true);
   const name=`決議事項_${(list.length===1?(list[0].title||'').trim():(list[0].owner||'').trim()||cur.id).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,30)}.jpg`;
-  const jpg=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',0.9)),file=new File([jpg],name,{type:'image/jpeg'});
+  const jpg=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',0.92)),file=new File([jpg],name,{type:'image/jpeg'});
   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
   if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
   let copied=false;try{const png=await new Promise(ok=>cv.toBlob(ok,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);copied=true}catch(e){}
