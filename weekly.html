@@ -124,12 +124,12 @@ dialog.ntm{width:min(640px,94vw);max-height:88vh;overflow:auto}.ntm-card{border:
 <dialog id="ntDlg" class="nt"><h2 id="ntTitle">通知負責人</h2>
   <p>訊息可以先改：</p>
   <textarea id="ntText" rows="9"></textarea>
-  <div class="nt-btns"><button id="ntLine" class="line"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:5px"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4-.2.9-.7 2.4-1.5 3.6 1.9-.2 3.8-1.1 5-2 .8.2 1.6.2 2.5.2 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>LINE 傳送</button><button id="ntPdf">📎 決議事項單 PDF（含照片）</button><button id="ntCopy">📋 複製文字</button></div>
+  <div class="nt-btns"><button id="ntLine" class="line"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:5px"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4-.2.9-.7 2.4-1.5 3.6 1.9-.2 3.8-1.1 5-2 .8.2 1.6.2 2.5.2 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>LINE 傳送</button><button id="ntJpg">🖼 決議圖片 JPG</button><button id="ntPdf">📎 PDF</button><button id="ntCopy">📋 複製文字</button></div>
   <details class="nt-mail"><summary>要寄 Email（收件人設定一次會記住）</summary>
     <label class="nt-to">收件人（用逗號隔開）<input id="ntTo" type="text" placeholder="例如：企劃部@xx.com, 工務@xx.com, 招商@xx.com"></label>
     <button id="ntMail">✉️ 開啟 Email</button><span class="nt-mh">把 PDF 拖進信裡就能寄出</span>
   </details>
-  <p class="nt-tip">電腦上按「LINE 傳送」會先複製文字並打開電腦版 LINE，到群組按 Ctrl+V 貼上；手機會直接跳到 LINE 選群組。送出後，項目會標「✓ 已通知」並改成「已移交」，下週不會再帶入；後續由各單位自己向常董回報。PDF 跳出列印時選「另存為 PDF」，再丟進 LINE 群組。</p>
+  <p class="nt-tip">電腦上按「LINE 傳送」會先複製文字並打開電腦版 LINE，到群組按 Ctrl+V 貼上；手機會直接跳到 LINE 選群組。送出後，項目會標「✓ 已通知」並改成「已移交」，下週不會再帶入；後續由各單位自己向常董回報。有照片的話按「🖼 決議圖片 JPG」：電腦會複製圖片，到 LINE 按 Ctrl+V 就能貼上（也會存一份 JPG）；手機會直接分享到 LINE。</p>
   <div class="actions"><button id="ntNo">關閉</button></div>
 </dialog>
 <dialog id="ntmDlg" class="nt ntm"><h2>依負責人分送決議</h2>
@@ -430,11 +430,12 @@ function notifyBtn(o){if(VIEW)return null;const b=el('button','ntb'+(o.notified?
   b.onclick=()=>{if(!(o.dec||'').trim()){alert('請先在「決議方向」填寫決議內容。');return}ntOpen('通知負責人',ntOne(o),`決議通知｜${(o.title||'').trim()}`,[o])};return b}
 let ntList=[],ntSubj='';
 function ntTo(){if(cur.mailTo)return cur.mailTo;const L=[...weeks.values()].sort((a,b)=>b.id.localeCompare(a.id)).find(w=>w.mailTo);if(L)return L.mailTo;try{return localStorage.getItem('weekly-mailto')||''}catch(e){return''}}
-function ntOpen(title,text,subj,list){ntList=list;ntSubj=subj;$('ntTitle').textContent=title;$('ntText').value=text;$('ntTo').value=ntTo();$('ntPdf').textContent=list.length>1?`📎 決議事項單 PDF（${list.length} 項）`:'📎 決議事項單 PDF';$('ntDlg').showModal();$('ntText').focus()}
+function ntOpen(title,text,subj,list){ntList=list;ntSubj=subj;$('ntTitle').textContent=title;$('ntText').value=text;$('ntTo').value=ntTo();$('ntPdf').textContent='📎 PDF';$('ntDlg').showModal();$('ntText').focus()}
 $('ntTo').onchange=()=>{const v=$('ntTo').value.replace(/[,;；，、\s]+/g,',').replace(/^,|,$/g,'').replace(/,/g,', ');$('ntTo').value=v;if(cur.mailTo!==v){cur.mailTo=v;changed()}try{localStorage.setItem('weekly-mailto',v)}catch(e){}};
 /* 決議事項單：只印有決議的項目＋各自的照片，跳出列印 → 另存 PDF */
+async function ntPics(list){return work('準備照片中…',async say=>{const out=[];let k=0,all=list.reduce((n,o)=>n+(o.photos||[]).length,0);for(const o of list){const a=[];for(const p of o.photos||[]){say(`準備照片中… ${++k}／${all}`);let u=thumb(p);if(!u)try{u=await getPic(p.id)}catch(e){}if(u)a.push({u,cap:p.name&&!/^IMG|^image|\.(jpe?g|png|heic)$/i.test(p.name)?p.name:''})}out.push(a)}return out})}
 $('ntPdf').onclick=async()=>{const list=ntList;let pics;
-  try{pics=await work('準備照片中…',async say=>{const out=[];let k=0,all=list.reduce((n,o)=>n+(o.photos||[]).length,0);for(const o of list){const a=[];for(const p of o.photos||[]){say(`準備照片中… ${++k}／${all}`);let u=thumb(p);if(!u)try{u=await getPic(p.id)}catch(e){}if(u)a.push({u,cap:p.name&&!/^IMG|^image|\.(jpe?g|png|heic)$/i.test(p.name)?p.name:''})}out.push(a)}return out})}catch(e){pics=list.map(()=>[])}
+  try{pics=await ntPics(list)}catch(e){pics=list.map(()=>[])}
   const box=$('ntPrint'),by=[...BUS,''].map(b=>[b,list.map((o,i)=>[o,pics[i]]).filter(x=>(x[0].bu||'')===b)]).filter(x=>x[1].length);let n=0;
   box.replaceChildren(el('h1','',list.length>1?'本週決議事項單':'決議事項單'),el('div','np-sub',`${cur.title||'設計專案週報'}｜週次 ${label(cur.id)}｜執行長室 設計專案${cur.reporter?' '+cur.reporter:''}`),
     ...by.flatMap(([b,L])=>[by.length>1||b?el('div','np-bu',b||'其他'):null,...L.map(([o,ph])=>el('div','np-it',el('div','np-t',`${++n}. ${(o.title||'').trim()}`,el('small','',o.status||'')),
@@ -456,6 +457,38 @@ async function lineSend(t,b,label0){const mobile=/Android|iPhone|iPad|iPod/i.tes
   b.textContent='✓ 已複製，到 LINE 點對方按 Ctrl+V';setTimeout(()=>{b.textContent=label0;b.prepend(lineIco.cloneNode(true))},4000);
   const f=document.createElement('iframe');f.style.display='none';f.src='line://';document.body.append(f);setTimeout(()=>f.remove(),2000)}
 $('ntLine').onclick=()=>{ntDone();lineSend($('ntText').value,$('ntLine'),'LINE 傳送')};
+
+/* 決議圖片 JPG：直接畫在畫布上（手機寬 1080px），電腦會複製到剪貼簿＋下載，手機可直接分享到 LINE */
+async function ntJpg(list,btn){let pics;try{pics=await ntPics(list)}catch(e){pics=list.map(()=>[])}
+  const ims=await Promise.all(pics.map(a=>Promise.all(a.map(x=>new Promise(ok=>{const im=new Image();im.onload=()=>ok({im,cap:x.cap});im.onerror=()=>ok(null);im.src=x.u}))).then(L=>L.filter(Boolean))));
+  const W=1080,P=48,CP=28,F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',cv=document.createElement('canvas'),g=cv.getContext('2d');
+  const wrap=(t,w,font)=>{g.font=font;const out=[];for(const para of String(t||'').split('\n')){let line='';for(const ch of para){if(g.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}out.push(line)}return out};
+  const by=[...BUS,''].map(b=>[b,list.map((o,i)=>[o,ims[i]]).filter(x=>(x[0].bu||'')===b)]).filter(x=>x[1].length);
+  const draw=on=>{let y=P;const txt=(t,x,yy,font,color)=>{if(on){g.font=font;g.fillStyle=color;g.fillText(t,x,yy)}};
+    txt(list.length>1?'決議事項單':'決議事項單',P,y+44,'700 44px '+F,'#111');y+=64;
+    const sub=`${cur.title||'設計專案週報'}｜${label(cur.id)}`;txt(sub,P,y+26,'400 24px '+F,'#555');y+=44;
+    if(on){g.fillStyle='#b91c1c';g.fillRect(P,y,W-2*P,5)}y+=30;let n=0;
+    for(const [b,L] of by){if(by.length>1||b){if(on){g.fillStyle='#f1f2f4';g.fillRect(P,y,W-2*P,52);g.fillStyle='#b91c1c';g.fillRect(P,y,8,52)}txt(b||'其他',P+24,y+36,'700 28px '+F,'#111');y+=72}
+      for(const [o,ph] of L){const x0=P,w0=W-2*P,iw=w0-2*CP,top=y;y+=CP;
+        for(const ln of wrap(`${++n}. ${(o.title||'').trim()}`,iw,'700 32px '+F)){txt(ln,x0+CP,y+34,'700 32px '+F,'#111');y+=46}y+=6;
+        const row=(lab,t,color,bold)=>{if(!(t||'').trim())return;const LW=150,font=(bold?'700 ':'400 ')+'28px '+F;txt(lab,x0+CP,y+30,'400 26px '+F,'#6b7280');for(const ln of wrap(t.trim(),iw-LW,font)){txt(ln,x0+CP+LW,y+30,font,color);y+=42}y+=8};
+        row('目前狀況',o.text,'#222',false);row('決議方向',o.dec,'#9a3412',true);row('負責人',o.owner,'#222',false);
+        if(ph.length){y+=8;const gap=16,cw=(iw-gap)/2,ch=cw*0.75;ph.forEach((p,i)=>{const cx=x0+CP+(i%2)*(cw+gap),cy=y+Math.floor(i/2)*(ch+(ph.some(q=>q.cap)?44:gap));
+            if(on){g.fillStyle='#f3f4f6';g.fillRect(cx,cy,cw,ch);const k=Math.min(cw/p.im.naturalWidth,ch/p.im.naturalHeight),dw=p.im.naturalWidth*k,dh=p.im.naturalHeight*k;g.drawImage(p.im,cx+(cw-dw)/2,cy+(ch-dh)/2,dw,dh);if(p.cap)txt(p.cap,cx,cy+ch+30,'400 22px '+F,'#555')}});
+          y+=Math.ceil(ph.length/2)*(ch+(ph.some(q=>q.cap)?44:gap))}
+        y+=CP-8;if(on){g.strokeStyle='#d1d5db';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x0,top,w0,y-top,14):g.rect(x0,top,w0,y-top);g.stroke()}y+=24}}
+    g.font='400 24px '+F;txt(ntSign(),W-P-g.measureText(ntSign()).width,y+30,'400 24px '+F,'#555');return y+70};
+  cv.width=W;cv.height=draw(false);g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+  // 簽名靠右要先量字寬
+  g.font='400 24px '+F;draw(true);
+  const name=`決議事項_${(list.length===1?(list[0].title||'').trim():(list[0].owner||'').trim()||cur.id).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,30)}.jpg`;
+  const jpg=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',0.9)),file=new File([jpg],name,{type:'image/jpeg'});
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
+  if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  let copied=false;try{const png=await new Promise(ok=>cv.toBlob(ok,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);copied=true}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(jpg);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  if(btn){const t=btn.innerHTML;btn.textContent=copied?'✓ 圖片已複製，到 LINE 按 Ctrl+V（也已下載）':'✓ 已下載 JPG';setTimeout(()=>btn.innerHTML=t,4500)}}
+$('ntJpg').onclick=()=>ntJpg(ntList,$('ntJpg'));
 $('ntMail').onclick=()=>{$('ntTo').onchange();location.href='mailto:'+encodeURIComponent($('ntTo').value.replace(/\s+/g,'')).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(ntSubj)+'&body='+encodeURIComponent($('ntText').value);ntDone()};
 $('ntNo').onclick=()=>$('ntDlg').close();
 $('bNtAll').onclick=()=>{const list=cur.r.filter(o=>(o.dec||'').trim());if(!list.length)return alert('這週還沒有填「決議方向」的項目。');
@@ -465,10 +498,10 @@ $('bNtAll').onclick=()=>{const list=cur.r.filter(o=>(o.dec||'').trim());if(!list
     const done=()=>{ntList=L;ntDone();tag.textContent='✓ 已通知 '+ntDay()};
     bl.onclick=()=>{done();lineSend(ta.value,bl,lbl)};
     const bc=el('button','','📋 複製');bc.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}bc.textContent='✓ 已複製';setTimeout(()=>bc.textContent='📋 複製',2500);done()};
-    const bp=el('button','','📎 PDF');bp.onclick=()=>{ntList=L;$('ntPdf').onclick()};
+    const bj=el('button','','🖼 圖片 JPG');bj.onclick=()=>ntJpg(L,bj);const bp=el('button','','📎 PDF');bp.onclick=()=>{ntList=L;$('ntPdf').onclick()};
     const tag=el('span','ntm-tag',L.every(o=>o.notified)?'✓ 已通知 '+L.map(o=>o.notified).sort().pop():'');
     return el('div','ntm-card'+(who?'':' none'),el('div','ntm-h',el('b','',who||'未填負責人'),el('small','',`${L.length} 項`),tag),
-      who?null:el('p','ntm-warn','這幾項還沒填「負責人」，建議先回週報補上，訊息才會寫對方的名字。'),ta,el('div','nt-btns',bl,bp,bc))};
+      who?null:el('p','ntm-warn','這幾項還沒填「負責人」，建議先回週報補上，訊息才會寫對方的名字。'),ta,el('div','nt-btns',bl,bj,bp,bc))};
   $('ntmList').replaceChildren(...[...G].sort((a,b)=>(a[0]==='')-(b[0]==='')).map(([w,L])=>card(w,L)));
   $('ntmInfo').textContent=`本週有決議的 ${list.length} 項，依負責人分成 ${G.size} 則，一人一則傳就好：`;
   $('ntmDlg').showModal()};
