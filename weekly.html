@@ -124,7 +124,7 @@ dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:in
     <label class="nt-to">收件人（用逗號隔開）<input id="ntTo" type="text" placeholder="例如：企劃部@xx.com, 工務@xx.com, 招商@xx.com"></label>
     <button id="ntMail">✉️ 開啟 Email</button><span class="nt-mh">把 PDF 拖進信裡就能寄出</span>
   </details>
-  <p class="nt-tip">送出後，項目會標「✓ 已通知」並改成「已移交」，下週不會再帶入；後續由各單位自己向常董回報。PDF 跳出列印時選「另存為 PDF」，再丟進 LINE 群組。</p>
+  <p class="nt-tip">電腦上按「LINE 傳送」會先複製文字並打開電腦版 LINE，到群組按 Ctrl+V 貼上；手機會直接跳到 LINE 選群組。送出後，項目會標「✓ 已通知」並改成「已移交」，下週不會再帶入；後續由各單位自己向常董回報。PDF 跳出列印時選「另存為 PDF」，再丟進 LINE 群組。</p>
   <div class="actions"><button id="ntNo">關閉</button></div>
 </dialog>
 <div id="ntPrint"></div>
@@ -433,7 +433,13 @@ $('ntPdf').onclick=async()=>{const list=ntList;let pics;
 // 通知完就算交出去了：標「已通知」、狀態改「已移交」，下週不會再帶入（後續由各單位自己向常董回報）
 function ntDone(){const d=ntDay();let n=0;for(const o of ntList){if(o.notified!==d){o.notified=d;n++}if(!DONE.test((o.status||'').trim())){o.status='已移交';n++}}if(n){changed();render()}}
 $('ntCopy').onclick=async()=>{const t=$('ntText').value;try{await navigator.clipboard.writeText(t)}catch(e){$('ntText').select();document.execCommand('copy')}$('ntCopy').textContent='✓ 已複製，貼到 LINE 或群組就好';setTimeout(()=>$('ntCopy').textContent='📋 複製文字',2500);ntDone()};
-$('ntLine').onclick=()=>{open('https://line.me/R/share?text='+encodeURIComponent($('ntText').value),'_blank','noopener');ntDone()};
+// LINE：手機直接跳 LINE App 的分享畫面；電腦版 LINE 不支援分享網址，所以先複製文字、再叫出電腦版 LINE，到群組按 Ctrl+V 貼上
+$('ntLine').onclick=async()=>{const t=$('ntText').value,mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
+  try{await navigator.clipboard.writeText(t)}catch(e){$('ntText').select();document.execCommand('copy')}
+  ntDone();
+  if(mobile){location.href='https://line.me/R/share?text='+encodeURIComponent(t);return}
+  const b=$('ntLine');b.textContent='✓ 已複製，到 LINE 群組按 Ctrl+V 貼上';setTimeout(()=>b.textContent='LINE 傳送',4000);
+  const f=document.createElement('iframe');f.style.display='none';f.src='line://';document.body.append(f);setTimeout(()=>f.remove(),2000)};
 $('ntMail').onclick=()=>{$('ntTo').onchange();location.href='mailto:'+encodeURIComponent($('ntTo').value.replace(/\s+/g,'')).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(ntSubj)+'&body='+encodeURIComponent($('ntText').value);ntDone()};
 $('ntNo').onclick=()=>$('ntDlg').close();
 $('bNtAll').onclick=()=>{const list=cur.r.filter(o=>(o.dec||'').trim());if(!list.length)return alert('這週還沒有填「決議方向」的項目。');
