@@ -64,6 +64,17 @@ dialog.pm{width:min(640px,94vw);max-height:86vh;overflow:auto}#pmList h3{font-si
 .pm-row{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-radius:6px;margin:0!important;font-size:13.5px!important}.pm-row:hover{background:#f6f4fb}.pm-row input{margin-top:3px}.pm-row b{display:block}.pm-row span{display:block;color:#4b5563;font-size:12.5px;white-space:pre-line}.pm-row em{font-style:normal;font-size:11.5px;color:#b45309;margin-left:6px}.pm-row.has{opacity:.6}.pm-tip{font-size:12px!important}
 .ntb{display:inline-flex;align-items:center;gap:4px;margin-top:8px;border:1px solid #f3c99b;background:#fff7ed;color:#9a3412;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}.ntb:hover{background:#ffedd5}.ntb.done{border-color:#bbf7d0;background:#f0fdf4;color:#166534}
 dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.6;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;resize:vertical}.nt-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.nt-btns .line{background:#06c755;color:#fff}.nt-btns button:not(.primary):not(.line){background:#edf0f3}.nt-tip{font-size:12px!important}
+.nt-to{display:block;font-size:13px!important;color:#374151;margin:4px 0 10px!important}.nt-to input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
+.nt-step{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:#4b5563}.nt-step b{flex:none;width:22px;height:22px;border-radius:50%;background:#3D2D68;color:#fff;display:grid;place-items:center;font-size:12px}.nt-step button{flex:none}.nt-step button:not(.primary){background:#edf0f3}
+.nt-btns span{align-self:center;font-size:12.5px;color:#6b7280}
+#ntPrint{display:none}
+@media print{body.nt-printing>*:not(#ntPrint){display:none!important}body.nt-printing #ntPrint{display:block}}
+#ntPrint{font-size:11pt;color:#111}#ntPrint h1{font-size:17pt;margin:0 0 2pt}#ntPrint .np-sub{font-size:9.5pt;color:#555;border-bottom:2pt solid #b91c1c;padding-bottom:6pt;margin-bottom:10pt}
+#ntPrint .np-bu{break-after:avoid;page-break-after:avoid;font-size:12pt;font-weight:700;margin:12pt 0 6pt;padding:3pt 8pt;background:#f1f2f4;border-left:4pt solid #b91c1c}
+#ntPrint .np-it{border:0.8pt solid #d1d5db;border-radius:6pt;padding:8pt 10pt;margin-bottom:8pt;break-inside:avoid}#ntPrint .np-t{font-weight:700;font-size:12pt;margin-bottom:4pt}#ntPrint .np-t small{font-weight:400;color:#6b7280;margin-left:6pt;font-size:9pt}
+#ntPrint .np-row{display:grid;grid-template-columns:62pt 1fr;gap:4pt;margin:2pt 0;white-space:pre-line}#ntPrint .np-row b{color:#6b7280;font-weight:600}#ntPrint .np-row.dec span{color:#9a3412;font-weight:700}
+#ntPrint .np-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:5pt;margin-top:6pt}#ntPrint .np-ph img{width:100%;height:130pt;object-fit:contain;background:#f3f4f6;border-radius:3pt;border:0.5pt solid #ddd}#ntPrint .np-ph figure{margin:0}#ntPrint .np-ph figcaption{font-size:8pt;color:#555;margin-top:2pt}
+#ntPrint .np-sign{margin-top:14pt;text-align:right;font-size:9.5pt;color:#555}
 @media print{.ntb{display:none!important}}
 @media print{.status.ask::before{animation:none}.pick::after{content:none}html,body{background:#fff}.toolbar,.hint,.delete,.upload,.add,.grip,#dropLine,.move,.group.none,.lightbox,dialog{display:none!important}.page{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}[contenteditable]{background:transparent!important;box-shadow:none!important}.status[contenteditable]{background:#fff0db!important}.status.ok[contenteditable]{background:#e9f7ef!important}.status.bad[contenteditable]{background:#fee2e2!important}[contenteditable]:empty::before{content:""}.sec3{break-before:page;margin-top:0}.head{break-after:avoid}}
 @media screen and (max-width:820px){.page{width:100%;min-height:0;margin:0;padding:22px 16px;box-shadow:none}header{grid-template-columns:1fr}.meta{text-align:left}.toolbar{position:static}thead{display:none}tr,td{display:block;width:100%}tr{margin-bottom:12px}}
@@ -106,12 +117,16 @@ dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:in
   <div class="actions"><button id="pmNo">取消</button><button class="primary" id="pmYes">加入勾選的項目</button></div>
 </dialog>
 <dialog id="ntDlg" class="nt"><h2 id="ntTitle">通知相關單位</h2>
-  <p>訊息可以先改，再選要怎麼送出：</p>
-  <textarea id="ntText" rows="10"></textarea>
-  <div class="nt-btns"><button class="primary" id="ntCopy">📋 複製文字</button><button id="ntLine" class="line">LINE 傳送</button><button id="ntMail">✉️ Email</button></div>
-  <p class="nt-tip">送出後會在項目上標「已通知 日期」。LINE 會開啟分享畫面，選要傳的群組或人就好。</p>
+  <label class="nt-to">收件人（Email，用逗號隔開；設定一次會記住）<input id="ntTo" type="text" placeholder="例如：企劃部@xx.com, 工務@xx.com, 招商@xx.com"></label>
+  <p>訊息可以先改：</p>
+  <textarea id="ntText" rows="9"></textarea>
+  <div class="nt-step"><b>1</b><button id="ntPdf">📎 產生決議事項單 PDF（含照片）</button><span>跳出列印時選「另存為 PDF」</span></div>
+  <div class="nt-step"><b>2</b><button class="primary" id="ntMail">✉️ 開啟 Email</button><span>把剛存的 PDF 拖進信裡就能寄出</span></div>
+  <div class="nt-btns"><span>或</span><button id="ntCopy">📋 複製文字</button><button id="ntLine" class="line">LINE 傳送</button></div>
+  <p class="nt-tip">送出後會在項目上標「已通知 日期」。用 LINE 的話，文字傳完再把 PDF 丟進群組。</p>
   <div class="actions"><button id="ntNo">關閉</button></div>
 </dialog>
+<div id="ntPrint"></div>
 <script type="application/json" id="shared"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -399,11 +414,25 @@ const ntOne=o=>[`【決議通知】${o.bu?o.bu+'｜':''}${(o.title||'').trim()}`
 function notifyBtn(o){if(VIEW)return null;const b=el('button','ntb'+(o.notified?' done':''),o.notified?`✓ 已通知 ${o.notified}`:'📣 通知相關單位');b.type='button';b.title=o.notified?'再通知一次':'把這項決議傳給其他單位';
   b.onclick=()=>{if(!(o.dec||'').trim()){alert('請先在「決議方向」填寫決議內容。');return}ntOpen('通知相關單位',ntOne(o),`決議通知｜${(o.title||'').trim()}`,[o])};return b}
 let ntList=[],ntSubj='';
-function ntOpen(title,text,subj,list){ntList=list;ntSubj=subj;$('ntTitle').textContent=title;$('ntText').value=text;$('ntDlg').showModal();$('ntText').focus()}
+function ntTo(){if(cur.mailTo)return cur.mailTo;const L=[...weeks.values()].sort((a,b)=>b.id.localeCompare(a.id)).find(w=>w.mailTo);if(L)return L.mailTo;try{return localStorage.getItem('weekly-mailto')||''}catch(e){return''}}
+function ntOpen(title,text,subj,list){ntList=list;ntSubj=subj;$('ntTitle').textContent=title;$('ntText').value=text;$('ntTo').value=ntTo();$('ntPdf').textContent=list.length>1?`📎 產生決議事項單 PDF（${list.length} 項，含照片）`:'📎 產生決議事項單 PDF（含照片）';$('ntDlg').showModal();$('ntText').focus()}
+$('ntTo').onchange=()=>{const v=$('ntTo').value.replace(/[,;；，、\s]+/g,',').replace(/^,|,$/g,'').replace(/,/g,', ');$('ntTo').value=v;if(cur.mailTo!==v){cur.mailTo=v;changed()}try{localStorage.setItem('weekly-mailto',v)}catch(e){}};
+/* 決議事項單：只印有決議的項目＋各自的照片，跳出列印 → 另存 PDF */
+$('ntPdf').onclick=async()=>{const list=ntList;let pics;
+  try{pics=await work('準備照片中…',async say=>{const out=[];let k=0,all=list.reduce((n,o)=>n+(o.photos||[]).length,0);for(const o of list){const a=[];for(const p of o.photos||[]){say(`準備照片中… ${++k}／${all}`);let u=thumb(p);if(!u)try{u=await getPic(p.id)}catch(e){}if(u)a.push({u,cap:p.name&&!/^IMG|^image|\.(jpe?g|png|heic)$/i.test(p.name)?p.name:''})}out.push(a)}return out})}catch(e){pics=list.map(()=>[])}
+  const box=$('ntPrint'),by=[...BUS,''].map(b=>[b,list.map((o,i)=>[o,pics[i]]).filter(x=>(x[0].bu||'')===b)]).filter(x=>x[1].length);let n=0;
+  box.replaceChildren(el('h1','',list.length>1?'本週決議事項單':'決議事項單'),el('div','np-sub',`${cur.title||'設計專案週報'}｜週次 ${label(cur.id)}｜執行長室 設計專案${cur.reporter?' '+cur.reporter:''}`),
+    ...by.flatMap(([b,L])=>[by.length>1||b?el('div','np-bu',b||'其他'):null,...L.map(([o,ph])=>el('div','np-it',el('div','np-t',`${++n}. ${(o.title||'').trim()}`,el('small','',o.status||'')),
+      (o.text||'').trim()?el('div','np-row',el('b','','目前狀況'),el('span','',o.text.trim())):null,el('div','np-row dec',el('b','','決議方向'),el('span','',(o.dec||'').trim())),
+      ph.length?el('div','np-ph',...ph.map(x=>{const f=el('figure'),im=el('img');im.src=x.u;f.append(im);if(x.cap)f.append(el('figcaption','',x.cap));return f})):null))]).filter(Boolean),
+    el('div','np-sign',ntSign()));
+  await Promise.all([...box.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));
+  const t=document.title;document.title=(list.length>1?'本週決議事項單_':'決議事項單_')+cur.id;document.body.classList.add('nt-printing');
+  const done=()=>{document.body.classList.remove('nt-printing');document.title=t;removeEventListener('afterprint',done)};addEventListener('afterprint',done);print();setTimeout(done,1500)};
 function ntDone(){const d=ntDay();let n=0;for(const o of ntList)if(o.notified!==d){o.notified=d;n++}if(n){changed();render()}}
 $('ntCopy').onclick=async()=>{const t=$('ntText').value;try{await navigator.clipboard.writeText(t)}catch(e){$('ntText').select();document.execCommand('copy')}$('ntCopy').textContent='✓ 已複製，貼到 LINE 或群組就好';setTimeout(()=>$('ntCopy').textContent='📋 複製文字',2500);ntDone()};
 $('ntLine').onclick=()=>{open('https://line.me/R/share?text='+encodeURIComponent($('ntText').value),'_blank','noopener');ntDone()};
-$('ntMail').onclick=()=>{location.href='mailto:?subject='+encodeURIComponent(ntSubj)+'&body='+encodeURIComponent($('ntText').value);ntDone()};
+$('ntMail').onclick=()=>{$('ntTo').onchange();location.href='mailto:'+encodeURIComponent($('ntTo').value.replace(/\s+/g,'')).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(ntSubj)+'&body='+encodeURIComponent($('ntText').value);ntDone()};
 $('ntNo').onclick=()=>$('ntDlg').close();
 $('bNtAll').onclick=()=>{const list=cur.r.filter(o=>(o.dec||'').trim());if(!list.length)return alert('這週還沒有填「決議方向」的項目。');
   const by=[...BUS,''].map(b=>[b,list.filter(o=>(o.bu||'')===b)]).filter(x=>x[1].length);let k=0;
@@ -420,7 +449,7 @@ $('bBackup').onclick=async()=>{let parts=[[]],size=0;const add=j=>{if(size&&size
   try{await flush();await work('備份中…',async say=>{let n=0;for(const w of [...weeks.values()]){say(`備份中… ${++n}／${weeks.size} 週`);add(JSON.stringify(await full(w)))}})}catch(e){return alert('備份失敗，請檢查網路後再試。')}give()};
 $('bRestore').onclick=()=>$('restoreFile').click();
 function clean(w){const s=v=>typeof v==='string'?v:'',a=v=>Array.isArray(v)?v:[],pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,s(o[k])])),ph=o=>a(o.photos).filter(p=>/^data:image\//.test(p.src)).map(p=>({...pick(p,['src','name']),...(/^data:image\//.test(p.th)?{th:p.th}:{})}));if(!/^\d{4}-\d\d-\d\d$/.test(w.id)||monday(w.id)!==w.id)throw 0;
-  return{...pick(w,['id','title','subtitle','reporter','unit','mv','ml','note']),c:a(w.c).map(o=>pick(o,['title','k1','v1','k2','v2','status'])),p:a(w.p).map(o=>({...pick(o,['name','scope','text','node','status']),pct:Math.min(100,Math.max(0,+o.pct||0)),photos:ph(o)})),r:a(w.r).map(o=>({...pick(o,['title','status','text','dec','notified']),...(typeof o.bu==='string'?{bu:o.bu}:{}),photos:ph(o)}))}}
+  return{...pick(w,['id','title','subtitle','reporter','unit','mv','ml','note','mailTo']),c:a(w.c).map(o=>pick(o,['title','k1','v1','k2','v2','status'])),p:a(w.p).map(o=>({...pick(o,['name','scope','text','node','status']),pct:Math.min(100,Math.max(0,+o.pct||0)),photos:ph(o)})),r:a(w.r).map(o=>({...pick(o,['title','status','text','dec','notified']),...(typeof o.bu==='string'?{bu:o.bu}:{}),photos:ph(o)}))}}
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let list;try{const j=JSON.parse(await f.text());if(j.app!=='design-weekly-report')throw 0;list=j.weeks.map(clean);if(!list.length)throw 0}catch(x){return alert('這不是週報的備份檔，沒有更動任何內容。')}
   const dup=list.filter(w=>weeks.get(w.id)?.rev||(weeks.get(w.id)===cur&&dirty));if(!confirm(`備份內有 ${list.length} 週。`+(dup.length?`\n\n以下週次會被備份內容蓋掉：\n${dup.map(w=>label(w.id)).join('\n')}`:'')+'\n\n確定還原？'))return;
   if(!await flush())return alert('目前這週還沒存到雲端，先不還原。');let done=0;
