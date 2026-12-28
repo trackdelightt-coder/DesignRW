@@ -67,6 +67,11 @@ dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:in
 .nt-to{display:block;font-size:13px!important;color:#374151;margin:4px 0 10px!important}.nt-to input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
 .nt-step{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:#4b5563}.nt-step b{flex:none;width:22px;height:22px;border-radius:50%;background:#3D2D68;color:#fff;display:grid;place-items:center;font-size:12px}.nt-step button{flex:none}.nt-step button:not(.primary){background:#edf0f3}
 .nt-mail{margin-top:12px;font-size:13px;color:#374151}.nt-mail summary{cursor:pointer;color:#4b5563}.nt-mail button{background:#edf0f3}.nt-mh{font-size:12px;color:#6b7280;margin-left:8px}
+.rt .owner{margin-top:6px;font-size:12.5px;color:#374151}.rt .owner:not(:empty)::before{content:'負責人：';color:#6b7280}.rt .owner:empty::before{color:#c0c4cc}
+dialog.ntm{width:min(640px,94vw);max-height:88vh;overflow:auto}.ntm-card{border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin:10px 0}.ntm-card.none{border-color:#fcd34d;background:#fffbeb}
+.ntm-h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.ntm-h b{font-size:15px}.ntm-h small{color:#6b7280}.ntm-tag{margin-left:auto;font-size:12px;color:#166534;font-weight:700}.ntm-warn{font-size:12px!important;color:#92400e!important;margin:0 0 6px!important}
+.ntm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.55;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;resize:vertical}.ntm .nt-btns button:not(.line){background:#edf0f3}
+@media print{.rt .owner:empty{display:none}}
 #ntPrint{display:none}
 @media print{body.nt-printing>*:not(#ntPrint){display:none!important}body.nt-printing #ntPrint{display:block}}
 #ntPrint{font-size:11pt;color:#111}#ntPrint h1{font-size:17pt;margin:0 0 2pt}#ntPrint .np-sub{font-size:9.5pt;color:#555;border-bottom:2pt solid #b91c1c;padding-bottom:6pt;margin-bottom:10pt}
@@ -91,7 +96,7 @@ dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:in
   <button class="cloud-only" id="bShare">匯出給別人看</button>
   <button class="primary edit-only" id="bPm" title="從「執行長室｜設計專案管理表」自動整理這週的內容">⇣ 帶入專案管理表</button>
   <a class="toollink" href="https://trackdelightt-coder.github.io/project/" target="_blank" rel="noopener">專案管理表 ↗</a>
-  <button class="edit-only" id="bNtAll" title="把本週有決議的項目整理成一則訊息">📣 決議彙整通知</button>
+  <button class="edit-only" id="bNtAll" title="把本週有決議的項目依負責人分好，一人一則">📣 依負責人分送決議</button>
   <button class="edit-only" id="bDel">刪除項目</button>
   <button class="quiet cloud-only" id="bBackup">備份全部</button>
   <button class="quiet edit-only" id="bRestore">還原備份</button>
@@ -116,7 +121,7 @@ dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:in
   <p class="pm-tip">帶入後都可以再自己改。已經在週報裡的（名稱相同）預設不勾，避免重複。</p>
   <div class="actions"><button id="pmNo">取消</button><button class="primary" id="pmYes">加入勾選的項目</button></div>
 </dialog>
-<dialog id="ntDlg" class="nt"><h2 id="ntTitle">通知相關單位</h2>
+<dialog id="ntDlg" class="nt"><h2 id="ntTitle">通知負責人</h2>
   <p>訊息可以先改：</p>
   <textarea id="ntText" rows="9"></textarea>
   <div class="nt-btns"><button id="ntLine" class="line"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:5px"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4-.2.9-.7 2.4-1.5 3.6 1.9-.2 3.8-1.1 5-2 .8.2 1.6.2 2.5.2 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>LINE 傳送</button><button id="ntPdf">📎 決議事項單 PDF（含照片）</button><button id="ntCopy">📋 複製文字</button></div>
@@ -126,6 +131,12 @@ dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:in
   </details>
   <p class="nt-tip">電腦上按「LINE 傳送」會先複製文字並打開電腦版 LINE，到群組按 Ctrl+V 貼上；手機會直接跳到 LINE 選群組。送出後，項目會標「✓ 已通知」並改成「已移交」，下週不會再帶入；後續由各單位自己向常董回報。PDF 跳出列印時選「另存為 PDF」，再丟進 LINE 群組。</p>
   <div class="actions"><button id="ntNo">關閉</button></div>
+</dialog>
+<dialog id="ntmDlg" class="nt ntm"><h2>依負責人分送決議</h2>
+  <p id="ntmInfo"></p>
+  <div id="ntmList"></div>
+  <p class="nt-tip">每則可以先改再送。送出後項目會標「✓ 已通知」並改成「已移交」，下週不會再帶入。</p>
+  <div class="actions"><button id="ntmNo">關閉</button></div>
 </dialog>
 <div id="ntPrint"></div>
 <script type="application/json" id="shared"></script>
@@ -286,7 +297,7 @@ function render(){
     return own(o,'tr','',el('td','',el('div','gname',grip(o,'p'),ed(o,'name','b','','專案名稱',recount)),ed(o,'scope','div','','專案範圍'),del('此專案',()=>{dead.push(...o.photos);drop(w.p,o)()})),el('td','',ed(o,'text','div','','目前進度'),el('div','bar',pr,num)),el('td','',el('div','',ed(o,'node','b','','例：1/4 定稿',recount)),status(o)),photoCell(o))})));
   const sum=summary(w);
   const s3=section('03','本週執行成果與進度追蹤',null,'sec3');let no=0;
-  const item=o=>{no++;return own(o,'tr','',el('td','',el('div','rec-top',el('div','rec-title',grip(o,'r'),el('span','',`${no}.`),ed(o,'title','div','','項目名稱')),mover(o),status(o)),del('此項目',()=>{dead.push(...o.photos);drop(w.r,o)()})),el('td','',ed(o,'text','div','','執行成果與進度')),el('td','',ed(o,'dec','div','dec','決議方向'),notifyBtn(o)),photoCell(o))};
+  const item=o=>{no++;return own(o,'tr','',el('td','',el('div','rec-top',el('div','rec-title',grip(o,'r'),el('span','',`${no}.`),ed(o,'title','div','','項目名稱')),mover(o),status(o)),del('此項目',()=>{dead.push(...o.photos);drop(w.r,o)()})),el('td','',ed(o,'text','div','','執行成果與進度')),el('td','',ed(o,'dec','div','dec','決議方向'),ed(o,'owner','div','owner','負責人（例：王經理）'),notifyBtn(o)),photoCell(o))};
   s3.append(table('rt',['項目／狀態','執行成果與進度','決議方向','照片紀錄'],[...BUS,''].flatMap(bu=>{const list=w.r.filter(o=>o.bu===bu);if(!list.length&&(!bu||VIEW))return[];
     const h=el('div','',bu||'未分類',el('small','',`${list.length} 項`));if(!VIEW&&bu){const b=el('button','add','＋新增');b.setAttribute('aria-label',`新增${bu}項目`);b.onclick=()=>{w.r.push({bu,title:'',status:'待處理',text:'',dec:'',photos:[]});changed();render()};h.append(b)}
     const td=el('td','',h);td.colSpan=4;const gr=el('tr','group'+(list.length?'':' none'),td);gr.dataset.bu=bu;return[gr,...list.map(item)]})));
@@ -411,9 +422,12 @@ $('pmNo').onclick=()=>$('pmDlg').close();
 /* ---------- 已決議的事一鍵通知其他單位：整理成訊息 → 複製／LINE／Email ---------- */
 const ntDay=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`};
 const ntSign=()=>`— 執行長室 設計專案${cur.reporter?' '+cur.reporter:''}　${ntDay()}`;
-const ntOne=o=>[`📢【決議通知】${o.bu?o.bu+'｜':''}${(o.title||'').trim()}`,o.text?.trim()?`目前狀況：${o.text.trim()}`:'',`✅ 決議方向：${(o.dec||'').trim()}`,'後續請各單位自行執行，並直接向常董回報進度，謝謝！','',ntSign()].filter((x,i)=>x!==''||i===4).join('\n');
-function notifyBtn(o){if(VIEW)return null;const b=el('button','ntb'+(o.notified?' done':''),o.notified?`✓ 已通知 ${o.notified}`:'📣 通知相關單位');b.type='button';b.title=o.notified?'再通知一次':'把這項決議傳給其他單位';
-  b.onclick=()=>{if(!(o.dec||'').trim()){alert('請先在「決議方向」填寫決議內容。');return}ntOpen('通知相關單位',ntOne(o),`決議通知｜${(o.title||'').trim()}`,[o])};return b}
+const ntBye=o=>(o.owner||'').trim()?'後續麻煩您安排執行，並直接向常董回報進度，謝謝！':'後續請負責單位自行執行，並直接向常董回報進度，謝謝！';
+const ntOne=o=>[(o.owner||'').trim()?`${o.owner.trim()} 您好：`:'',`📢【決議通知】${o.bu?o.bu+'｜':''}${(o.title||'').trim()}`,o.text?.trim()?`目前狀況：${o.text.trim()}`:'',`✅ 決議方向：${(o.dec||'').trim()}`,ntBye(o),'',ntSign()].filter((x,i)=>x!==''||i===5).join('\n');
+// 一個人收到的那則：同一位負責人的決議合成一則
+const ntPerson=(who,L)=>[`${who} 您好：`,`📢 以下是需要您協助的決議事項（${label(cur.id)}）`,'',...L.map((o,i)=>`${i+1}. ${o.bu?o.bu+'｜':''}${(o.title||'').trim()}\n　✅ 決議：${(o.dec||'').trim()}`),'','後續麻煩您安排執行，並直接向常董回報進度，謝謝！','',ntSign()].join('\n');
+function notifyBtn(o){if(VIEW)return null;const b=el('button','ntb'+(o.notified?' done':''),o.notified?`✓ 已通知 ${o.notified}`:'📣 通知負責人');b.type='button';b.title=o.notified?'再通知一次':'把這項決議傳給其他單位';
+  b.onclick=()=>{if(!(o.dec||'').trim()){alert('請先在「決議方向」填寫決議內容。');return}ntOpen('通知負責人',ntOne(o),`決議通知｜${(o.title||'').trim()}`,[o])};return b}
 let ntList=[],ntSubj='';
 function ntTo(){if(cur.mailTo)return cur.mailTo;const L=[...weeks.values()].sort((a,b)=>b.id.localeCompare(a.id)).find(w=>w.mailTo);if(L)return L.mailTo;try{return localStorage.getItem('weekly-mailto')||''}catch(e){return''}}
 function ntOpen(title,text,subj,list){ntList=list;ntSubj=subj;$('ntTitle').textContent=title;$('ntText').value=text;$('ntTo').value=ntTo();$('ntPdf').textContent=list.length>1?`📎 決議事項單 PDF（${list.length} 項）`:'📎 決議事項單 PDF';$('ntDlg').showModal();$('ntText').focus()}
@@ -424,7 +438,7 @@ $('ntPdf').onclick=async()=>{const list=ntList;let pics;
   const box=$('ntPrint'),by=[...BUS,''].map(b=>[b,list.map((o,i)=>[o,pics[i]]).filter(x=>(x[0].bu||'')===b)]).filter(x=>x[1].length);let n=0;
   box.replaceChildren(el('h1','',list.length>1?'本週決議事項單':'決議事項單'),el('div','np-sub',`${cur.title||'設計專案週報'}｜週次 ${label(cur.id)}｜執行長室 設計專案${cur.reporter?' '+cur.reporter:''}`),
     ...by.flatMap(([b,L])=>[by.length>1||b?el('div','np-bu',b||'其他'):null,...L.map(([o,ph])=>el('div','np-it',el('div','np-t',`${++n}. ${(o.title||'').trim()}`,el('small','',o.status||'')),
-      (o.text||'').trim()?el('div','np-row',el('b','','目前狀況'),el('span','',o.text.trim())):null,el('div','np-row dec',el('b','','決議方向'),el('span','',(o.dec||'').trim())),
+      (o.text||'').trim()?el('div','np-row',el('b','','目前狀況'),el('span','',o.text.trim())):null,el('div','np-row dec',el('b','','決議方向'),el('span','',(o.dec||'').trim())),(o.owner||'').trim()?el('div','np-row',el('b','','負責人'),el('span','',o.owner.trim())):null,
       ph.length?el('div','np-ph',...ph.map(x=>{const f=el('figure'),im=el('img');im.src=x.u;f.append(im);if(x.cap)f.append(el('figcaption','',x.cap));return f})):null))]).filter(Boolean),
     el('div','np-sign',ntSign()));
   await Promise.all([...box.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));
@@ -435,18 +449,30 @@ function ntDone(){const d=ntDay();let n=0;for(const o of ntList){if(o.notified!=
 $('ntCopy').onclick=async()=>{const t=$('ntText').value;try{await navigator.clipboard.writeText(t)}catch(e){$('ntText').select();document.execCommand('copy')}$('ntCopy').textContent='✓ 已複製，貼到 LINE 或群組就好';setTimeout(()=>$('ntCopy').textContent='📋 複製文字',2500);ntDone()};
 // LINE：手機直接跳 LINE App 的分享畫面；電腦版 LINE 不支援分享網址，所以先複製文字、再叫出電腦版 LINE，到群組按 Ctrl+V 貼上
 const lineIco=$('ntLine').querySelector('svg').cloneNode(true);
-$('ntLine').onclick=async()=>{const t=$('ntText').value,mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
-  try{await navigator.clipboard.writeText(t)}catch(e){$('ntText').select();document.execCommand('copy')}
-  ntDone();
+// LINE：手機直接跳 LINE App 選人；電腦版 LINE 不支援分享網址，所以先複製文字、再叫出電腦版 LINE，點對方按 Ctrl+V 貼上
+async function lineSend(t,b,label0){const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
+  try{await navigator.clipboard.writeText(t)}catch(e){const x=el('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove()}
   if(mobile){location.href='https://line.me/R/share?text='+encodeURIComponent(t);return}
-  const b=$('ntLine');b.textContent='✓ 已複製，到 LINE 群組按 Ctrl+V 貼上';setTimeout(()=>{b.textContent='LINE 傳送';b.prepend(lineIco.cloneNode(true))},4000);
-  const f=document.createElement('iframe');f.style.display='none';f.src='line://';document.body.append(f);setTimeout(()=>f.remove(),2000)};
+  b.textContent='✓ 已複製，到 LINE 點對方按 Ctrl+V';setTimeout(()=>{b.textContent=label0;b.prepend(lineIco.cloneNode(true))},4000);
+  const f=document.createElement('iframe');f.style.display='none';f.src='line://';document.body.append(f);setTimeout(()=>f.remove(),2000)}
+$('ntLine').onclick=()=>{ntDone();lineSend($('ntText').value,$('ntLine'),'LINE 傳送')};
 $('ntMail').onclick=()=>{$('ntTo').onchange();location.href='mailto:'+encodeURIComponent($('ntTo').value.replace(/\s+/g,'')).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(ntSubj)+'&body='+encodeURIComponent($('ntText').value);ntDone()};
 $('ntNo').onclick=()=>$('ntDlg').close();
 $('bNtAll').onclick=()=>{const list=cur.r.filter(o=>(o.dec||'').trim());if(!list.length)return alert('這週還沒有填「決議方向」的項目。');
-  const by=[...BUS,''].map(b=>[b,list.filter(o=>(o.bu||'')===b)]).filter(x=>x[1].length);let k=0;
-  const body=by.map(([b,L])=>`■ ${b||'其他'}\n`+L.map(o=>`${++k}. ${(o.title||'').trim()}\n　✅ 決議：${o.dec.trim()}`).join('\n')).join('\n\n');
-  ntOpen('決議彙整通知',`📢【設計專案｜本週決議事項】${label(cur.id)}\n\n${body}\n\n以上決議，後續請各單位自行執行，並直接向常董回報進度，謝謝！\n\n${ntSign()}`,`設計專案本週決議事項｜${label(cur.id)}`,list)};
+  const G=new Map();for(const o of list){const k=(o.owner||'').trim()||'';if(!G.has(k))G.set(k,[]);G.get(k).push(o)}
+  const card=(who,L)=>{const t=ntPerson(who||'○○',L),ta=el('textarea');ta.rows=Math.min(10,L.length*2+6);ta.value=t;
+    const bl=el('button','line');bl.append(lineIco.cloneNode(true),'LINE 傳給'+(who?' '+who:'他'));const lbl=bl.textContent;
+    const done=()=>{ntList=L;ntDone();tag.textContent='✓ 已通知 '+ntDay()};
+    bl.onclick=()=>{done();lineSend(ta.value,bl,lbl)};
+    const bc=el('button','','📋 複製');bc.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}bc.textContent='✓ 已複製';setTimeout(()=>bc.textContent='📋 複製',2500);done()};
+    const bp=el('button','','📎 PDF');bp.onclick=()=>{ntList=L;$('ntPdf').onclick()};
+    const tag=el('span','ntm-tag',L.every(o=>o.notified)?'✓ 已通知 '+L.map(o=>o.notified).sort().pop():'');
+    return el('div','ntm-card'+(who?'':' none'),el('div','ntm-h',el('b','',who||'未填負責人'),el('small','',`${L.length} 項`),tag),
+      who?null:el('p','ntm-warn','這幾項還沒填「負責人」，建議先回週報補上，訊息才會寫對方的名字。'),ta,el('div','nt-btns',bl,bp,bc))};
+  $('ntmList').replaceChildren(...[...G].sort((a,b)=>(a[0]==='')-(b[0]==='')).map(([w,L])=>card(w,L)));
+  $('ntmInfo').textContent=`本週有決議的 ${list.length} 項，依負責人分成 ${G.size} 則，一人一則傳就好：`;
+  $('ntmDlg').showModal()};
+$('ntmNo').onclick=()=>{$('ntmDlg').close();render()};
 
 /* ---------- 匯出、備份 ---------- */
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
@@ -458,7 +484,7 @@ $('bBackup').onclick=async()=>{let parts=[[]],size=0;const add=j=>{if(size&&size
   try{await flush();await work('備份中…',async say=>{let n=0;for(const w of [...weeks.values()]){say(`備份中… ${++n}／${weeks.size} 週`);add(JSON.stringify(await full(w)))}})}catch(e){return alert('備份失敗，請檢查網路後再試。')}give()};
 $('bRestore').onclick=()=>$('restoreFile').click();
 function clean(w){const s=v=>typeof v==='string'?v:'',a=v=>Array.isArray(v)?v:[],pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,s(o[k])])),ph=o=>a(o.photos).filter(p=>/^data:image\//.test(p.src)).map(p=>({...pick(p,['src','name']),...(/^data:image\//.test(p.th)?{th:p.th}:{})}));if(!/^\d{4}-\d\d-\d\d$/.test(w.id)||monday(w.id)!==w.id)throw 0;
-  return{...pick(w,['id','title','subtitle','reporter','unit','mv','ml','note','mailTo']),c:a(w.c).map(o=>pick(o,['title','k1','v1','k2','v2','status'])),p:a(w.p).map(o=>({...pick(o,['name','scope','text','node','status']),pct:Math.min(100,Math.max(0,+o.pct||0)),photos:ph(o)})),r:a(w.r).map(o=>({...pick(o,['title','status','text','dec','notified']),...(typeof o.bu==='string'?{bu:o.bu}:{}),photos:ph(o)}))}}
+  return{...pick(w,['id','title','subtitle','reporter','unit','mv','ml','note','mailTo']),c:a(w.c).map(o=>pick(o,['title','k1','v1','k2','v2','status'])),p:a(w.p).map(o=>({...pick(o,['name','scope','text','node','status']),pct:Math.min(100,Math.max(0,+o.pct||0)),photos:ph(o)})),r:a(w.r).map(o=>({...pick(o,['title','status','text','dec','owner','notified']),...(typeof o.bu==='string'?{bu:o.bu}:{}),photos:ph(o)}))}}
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let list;try{const j=JSON.parse(await f.text());if(j.app!=='design-weekly-report')throw 0;list=j.weeks.map(clean);if(!list.length)throw 0}catch(x){return alert('這不是週報的備份檔，沒有更動任何內容。')}
   const dup=list.filter(w=>weeks.get(w.id)?.rev||(weeks.get(w.id)===cur&&dirty));if(!confirm(`備份內有 ${list.length} 週。`+(dup.length?`\n\n以下週次會被備份內容蓋掉：\n${dup.map(w=>label(w.id)).join('\n')}`:'')+'\n\n確定還原？'))return;
   if(!await flush())return alert('目前這週還沒存到雲端，先不還原。');let done=0;
