@@ -483,7 +483,7 @@ async function ntJpg(list,btn){let pics;try{pics=await ntPics(list,true)}catch(e
   const H=draw(false),S=Math.max(1,Math.min(2,16000/H,Math.sqrt(16e6/(W*H))));
   cv.width=Math.round(W*S);cv.height=Math.round(H*S);g.setTransform(S,0,0,S,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.fillStyle='#fff';g.fillRect(0,0,W,H);draw(true);
-  const name=`決議事項_${(list.length===1?(list[0].title||'').trim():(list[0].owner||'').trim()||cur.id).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,30)}.jpg`;
+  const owners=new Set(list.map(o=>(o.owner||'').trim())),name=`決議事項_${(list.length===1?(list[0].title||'').trim():owners.size===1&&[...owners][0]?[...owners][0]:'本週全部_'+cur.id).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,30)}.jpg`;
   const jpg=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',0.92)),file=new File([jpg],name,{type:'image/jpeg'});
   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
   if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
@@ -520,7 +520,9 @@ function bossCard(list){const inp=el('input');inp.type='text';inp.placeholder='�
   inp.onchange=()=>{const v=inp.value.trim();if(cur.boss!==v){cur.boss=v;changed()}try{localStorage.setItem('weekly-boss',v)}catch(e){}upd()};inp.oninput=upd;
   const bl=el('button','line');bl.append(lineIco.cloneNode(true),'LINE 回報主管');const lbl=bl.textContent;bl.onclick=()=>{upd();lineSend(ta.value,bl,lbl)};
   const bc=el('button','','📋 複製');bc.onclick=async()=>{upd();try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}bc.textContent='✓ 已複製';setTimeout(()=>bc.textContent='📋 複製',2500)};
-  const card=el('div','ntm-card boss',el('div','ntm-h',el('b','','回報主管'),el('small','','通知完再傳，讓主管知道已交代給誰')),el('label','ntm-boss','主管稱呼 ',inp),ta,el('div','nt-btns',bl,bc));
+  const bj=el('button','','🖼 圖片 JPG');bj.title='本週全部決議＋照片，一張圖給主管看';bj.onclick=()=>ntJpg(list,bj);
+  const bp=el('button','','📎 PDF');bp.onclick=()=>{ntList=list;$('ntPdf').onclick()};
+  const card=el('div','ntm-card boss',el('div','ntm-h',el('b','','回報主管'),el('small','','通知完再傳，讓主管知道已交代給誰')),el('label','ntm-boss','主管稱呼 ',inp),ta,el('div','nt-btns',bl,bj,bp,bc));
   card.refresh=upd;return card}
 
 /* ---------- 匯出、備份 ---------- */
