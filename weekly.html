@@ -69,6 +69,7 @@ dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:in
 .nt-mail{margin-top:12px;font-size:13px;color:#374151}.nt-mail summary{cursor:pointer;color:#4b5563}.nt-mail button{background:#edf0f3}.nt-mh{font-size:12px;color:#6b7280;margin-left:8px}
 .rt .owner{margin-top:6px;font-size:12.5px;color:#374151}.rt .owner:not(:empty)::before{content:'負責人：';color:#6b7280}.rt .owner:empty::before{color:#c0c4cc}
 dialog.ntm{width:min(640px,94vw);max-height:88vh;overflow:auto}.ntm-card{border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin:10px 0}.ntm-card.none{border-color:#fcd34d;background:#fffbeb}
+.ntm-card.boss{border-color:#c4b5fd;background:#f5f3ff}.ntm-boss{display:flex;align-items:center;gap:8px;font-size:13px!important;color:#374151;margin:0 0 8px!important}.ntm-boss input{flex:1;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
 .ntm-h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.ntm-h b{font-size:15px}.ntm-h small{color:#6b7280}.ntm-tag{margin-left:auto;font-size:12px;color:#166534;font-weight:700}.ntm-warn{font-size:12px!important;color:#92400e!important;margin:0 0 6px!important}
 .ntm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.55;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;resize:vertical}.ntm .nt-btns button:not(.line){background:#edf0f3}
 @media print{.rt .owner:empty{display:none}}
@@ -496,17 +497,31 @@ $('bNtAll').onclick=()=>{const list=cur.r.filter(o=>(o.dec||'').trim());if(!list
   const G=new Map();for(const o of list){const k=(o.owner||'').trim()||'';if(!G.has(k))G.set(k,[]);G.get(k).push(o)}
   const card=(who,L)=>{const t=ntPerson(who||'○○',L),ta=el('textarea');ta.rows=Math.min(10,L.length*2+6);ta.value=t;
     const bl=el('button','line');bl.append(lineIco.cloneNode(true),'LINE 傳給'+(who?' '+who:'他'));const lbl=bl.textContent;
-    const done=()=>{ntList=L;ntDone();tag.textContent='✓ 已通知 '+ntDay()};
+    const done=()=>{ntList=L;ntDone();tag.textContent='✓ 已通知 '+ntDay();const bc=document.querySelector('#ntmList .boss');if(bc)bc.refresh()};
     bl.onclick=()=>{done();lineSend(ta.value,bl,lbl)};
     const bc=el('button','','📋 複製');bc.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}bc.textContent='✓ 已複製';setTimeout(()=>bc.textContent='📋 複製',2500);done()};
     const bj=el('button','','🖼 圖片 JPG');bj.onclick=()=>ntJpg(L,bj);const bp=el('button','','📎 PDF');bp.onclick=()=>{ntList=L;$('ntPdf').onclick()};
     const tag=el('span','ntm-tag',L.every(o=>o.notified)?'✓ 已通知 '+L.map(o=>o.notified).sort().pop():'');
     return el('div','ntm-card'+(who?'':' none'),el('div','ntm-h',el('b','',who||'未填負責人'),el('small','',`${L.length} 項`),tag),
       who?null:el('p','ntm-warn','這幾項還沒填「負責人」，建議先回週報補上，訊息才會寫對方的名字。'),ta,el('div','nt-btns',bl,bj,bp,bc))};
-  $('ntmList').replaceChildren(...[...G].sort((a,b)=>(a[0]==='')-(b[0]==='')).map(([w,L])=>card(w,L)));
+  $('ntmList').replaceChildren(...[...G].sort((a,b)=>(a[0]==='')-(b[0]==='')).map(([w,L])=>card(w,L)),bossCard(list));
   $('ntmInfo').textContent=`本週有決議的 ${list.length} 項，依負責人分成 ${G.size} 則，一人一則傳就好：`;
   $('ntmDlg').showModal()};
 $('ntmNo').onclick=()=>{$('ntmDlg').close();render()};
+/* 回報主管：哪些決議已經通知了誰；還沒通知的也列出來 */
+function bossName(){if(cur.boss)return cur.boss;const L=[...weeks.values()].sort((a,b)=>b.id.localeCompare(a.id)).find(w=>w.boss);if(L)return L.boss;try{return localStorage.getItem('weekly-boss')||'副總'}catch(e){return'副總'}}
+function bossMsg(list,boss){const ok=list.filter(o=>o.notified),wait=list.filter(o=>!o.notified),ln=o=>`${(o.title||'').trim()} → ${(o.owner||'').trim()||'（未填負責人）'}`;
+  return [`${boss||'副總'} 您好：`,`📢 本週決議通知回報（${label(cur.id)}）`,'',
+    ok.length?`✅ 已通知（${ok.length} 項）`:'',...ok.map((o,i)=>`${i+1}. ${ln(o)}　${o.notified}`),
+    wait.length?(ok.length?'\n':'')+`⏳ 尚未通知（${wait.length} 項）`:'',...wait.map((o,i)=>`${i+1}. ${ln(o)}`),
+    '','後續由各負責人自行執行，並直接向常董回報進度。','',ntSign()].filter((x,i,a)=>x!==''||(a[i-1]!==''&&i>0)).join('\n')}
+function bossCard(list){const inp=el('input');inp.type='text';inp.placeholder='主管稱呼，例如：副總';inp.value=bossName();
+  const ta=el('textarea');ta.rows=8;const upd=()=>{ta.value=bossMsg(list,inp.value.trim())};upd();
+  inp.onchange=()=>{const v=inp.value.trim();if(cur.boss!==v){cur.boss=v;changed()}try{localStorage.setItem('weekly-boss',v)}catch(e){}upd()};inp.oninput=upd;
+  const bl=el('button','line');bl.append(lineIco.cloneNode(true),'LINE 回報主管');const lbl=bl.textContent;bl.onclick=()=>{upd();lineSend(ta.value,bl,lbl)};
+  const bc=el('button','','📋 複製');bc.onclick=async()=>{upd();try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}bc.textContent='✓ 已複製';setTimeout(()=>bc.textContent='📋 複製',2500)};
+  const card=el('div','ntm-card boss',el('div','ntm-h',el('b','','回報主管'),el('small','','通知完再傳，讓主管知道已交代給誰')),el('label','ntm-boss','主管稱呼 ',inp),ta,el('div','nt-btns',bl,bc));
+  card.refresh=upd;return card}
 
 /* ---------- 匯出、備份 ---------- */
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
@@ -518,7 +533,7 @@ $('bBackup').onclick=async()=>{let parts=[[]],size=0;const add=j=>{if(size&&size
   try{await flush();await work('備份中…',async say=>{let n=0;for(const w of [...weeks.values()]){say(`備份中… ${++n}／${weeks.size} 週`);add(JSON.stringify(await full(w)))}})}catch(e){return alert('備份失敗，請檢查網路後再試。')}give()};
 $('bRestore').onclick=()=>$('restoreFile').click();
 function clean(w){const s=v=>typeof v==='string'?v:'',a=v=>Array.isArray(v)?v:[],pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,s(o[k])])),ph=o=>a(o.photos).filter(p=>/^data:image\//.test(p.src)).map(p=>({...pick(p,['src','name']),...(/^data:image\//.test(p.th)?{th:p.th}:{})}));if(!/^\d{4}-\d\d-\d\d$/.test(w.id)||monday(w.id)!==w.id)throw 0;
-  return{...pick(w,['id','title','subtitle','reporter','unit','mv','ml','note','mailTo']),c:a(w.c).map(o=>pick(o,['title','k1','v1','k2','v2','status'])),p:a(w.p).map(o=>({...pick(o,['name','scope','text','node','status']),pct:Math.min(100,Math.max(0,+o.pct||0)),photos:ph(o)})),r:a(w.r).map(o=>({...pick(o,['title','status','text','dec','owner','notified']),...(typeof o.bu==='string'?{bu:o.bu}:{}),photos:ph(o)}))}}
+  return{...pick(w,['id','title','subtitle','reporter','unit','mv','ml','note','mailTo','boss']),c:a(w.c).map(o=>pick(o,['title','k1','v1','k2','v2','status'])),p:a(w.p).map(o=>({...pick(o,['name','scope','text','node','status']),pct:Math.min(100,Math.max(0,+o.pct||0)),photos:ph(o)})),r:a(w.r).map(o=>({...pick(o,['title','status','text','dec','owner','notified']),...(typeof o.bu==='string'?{bu:o.bu}:{}),photos:ph(o)}))}}
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let list;try{const j=JSON.parse(await f.text());if(j.app!=='design-weekly-report')throw 0;list=j.weeks.map(clean);if(!list.length)throw 0}catch(x){return alert('這不是週報的備份檔，沒有更動任何內容。')}
   const dup=list.filter(w=>weeks.get(w.id)?.rev||(weeks.get(w.id)===cur&&dirty));if(!confirm(`備份內有 ${list.length} 週。`+(dup.length?`\n\n以下週次會被備份內容蓋掉：\n${dup.map(w=>label(w.id)).join('\n')}`:'')+'\n\n確定還原？'))return;
   if(!await flush())return alert('目前這週還沒存到雲端，先不還原。');let done=0;
