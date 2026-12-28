@@ -66,7 +66,7 @@ dialog.pm{width:min(640px,94vw);max-height:86vh;overflow:auto}#pmList h3{font-si
 dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.6;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;resize:vertical}.nt-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.nt-btns .line{background:#06c755;color:#fff}.nt-btns button:not(.primary):not(.line){background:#edf0f3}.nt-tip{font-size:12px!important}
 .nt-to{display:block;font-size:13px!important;color:#374151;margin:4px 0 10px!important}.nt-to input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
 .nt-step{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:#4b5563}.nt-step b{flex:none;width:22px;height:22px;border-radius:50%;background:#3D2D68;color:#fff;display:grid;place-items:center;font-size:12px}.nt-step button{flex:none}.nt-step button:not(.primary){background:#edf0f3}
-.nt-btns span{align-self:center;font-size:12.5px;color:#6b7280}
+.nt-mail{margin-top:12px;font-size:13px;color:#374151}.nt-mail summary{cursor:pointer;color:#4b5563}.nt-mail button{background:#edf0f3}.nt-mh{font-size:12px;color:#6b7280;margin-left:8px}
 #ntPrint{display:none}
 @media print{body.nt-printing>*:not(#ntPrint){display:none!important}body.nt-printing #ntPrint{display:block}}
 #ntPrint{font-size:11pt;color:#111}#ntPrint h1{font-size:17pt;margin:0 0 2pt}#ntPrint .np-sub{font-size:9.5pt;color:#555;border-bottom:2pt solid #b91c1c;padding-bottom:6pt;margin-bottom:10pt}
@@ -107,7 +107,7 @@ dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:in
 <dialog id="dlg"><h2>開新的一週</h2>
   <label>選那一週的任何一天<br><input type="date" id="dlgDate"></label><p id="dlgLabel"></p>
   <label><input type="checkbox" id="dlgCarry" checked> 帶入目前這週的未完成項目</label>
-  <p>「已完成、已驗收、已結案、已取消」的項目和所有照片不會帶入。目前這週會完整保留。</p>
+  <p>「已完成、已驗收、已移交、已結案、已取消」的項目和所有照片不會帶入。目前這週會完整保留。</p>
   <div class="actions"><button id="dlgNo">取消</button><button class="primary" id="dlgYes">建立</button></div>
 </dialog>
 <dialog id="pmDlg" class="pm"><h2>從專案管理表帶入</h2>
@@ -117,13 +117,14 @@ dialog.nt{width:min(560px,94vw)}#ntText{width:100%;box-sizing:border-box;font:in
   <div class="actions"><button id="pmNo">取消</button><button class="primary" id="pmYes">加入勾選的項目</button></div>
 </dialog>
 <dialog id="ntDlg" class="nt"><h2 id="ntTitle">通知相關單位</h2>
-  <label class="nt-to">收件人（Email，用逗號隔開；設定一次會記住）<input id="ntTo" type="text" placeholder="例如：企劃部@xx.com, 工務@xx.com, 招商@xx.com"></label>
   <p>訊息可以先改：</p>
   <textarea id="ntText" rows="9"></textarea>
-  <div class="nt-step"><b>1</b><button id="ntPdf">📎 產生決議事項單 PDF（含照片）</button><span>跳出列印時選「另存為 PDF」</span></div>
-  <div class="nt-step"><b>2</b><button class="primary" id="ntMail">✉️ 開啟 Email</button><span>把剛存的 PDF 拖進信裡就能寄出</span></div>
-  <div class="nt-btns"><span>或</span><button id="ntCopy">📋 複製文字</button><button id="ntLine" class="line">LINE 傳送</button></div>
-  <p class="nt-tip">送出後會在項目上標「已通知 日期」。用 LINE 的話，文字傳完再把 PDF 丟進群組。</p>
+  <div class="nt-btns"><button id="ntLine" class="line">LINE 傳送</button><button id="ntPdf">📎 決議事項單 PDF（含照片）</button><button id="ntCopy">📋 複製文字</button></div>
+  <details class="nt-mail"><summary>要寄 Email（收件人設定一次會記住）</summary>
+    <label class="nt-to">收件人（用逗號隔開）<input id="ntTo" type="text" placeholder="例如：企劃部@xx.com, 工務@xx.com, 招商@xx.com"></label>
+    <button id="ntMail">✉️ 開啟 Email</button><span class="nt-mh">把 PDF 拖進信裡就能寄出</span>
+  </details>
+  <p class="nt-tip">送出後，項目會標「✓ 已通知」並改成「已移交」，下週不會再帶入；後續由各單位自己向常董回報。PDF 跳出列印時選「另存為 PDF」，再丟進 LINE 群組。</p>
   <div class="actions"><button id="ntNo">關閉</button></div>
 </dialog>
 <div id="ntPrint"></div>
@@ -212,7 +213,7 @@ function ed(o,k,tag='div',cls='',ph='請填寫',after){const e=el(tag,cls);e.tex
 const STATUS=[['未執行','off',['未開始','待丈量','待報價','待排程','待施工','待處理','暫緩']],
 ['進行中','',['執行中','設計中','提案中','修改中','製作中','施工中','重新啟動']],
 ['等別人','',['待回覆','待確認']],['要長官決定','ask',['待決議']],['有問題','bad',['待修正','已延誤']],
-['確認／完成','ok',['方向確認','已簽核','已排定','已完成','已驗收','已結案']],['取消','off',['已取消']]];
+['確認／完成','ok',['方向確認','已簽核','已排定','已完成','已驗收','已移交','已結案']],['取消','off',['已取消']]];
 const tone=t=>{t=t.trim();const g=STATUS.find(x=>x[2].includes(t));return g?g[1]:/待決議/.test(t)?'ask':/錯誤|待修正|逾期|延期|延誤|異常/.test(t)?'bad':/^(未|尚未|暫)|取消/.test(t)?'off':/^(已|完成|確認|結案)/.test(t)?'ok':''};
 function status(o){const now=(o.status||'').trim(),c='status '+tone(now);if(VIEW)return el('span',c,now);
   const s=el('select');s.setAttribute('aria-label','狀態');const opt=t=>{const x=new Option(t,t);x.selected=t===now;return x};
@@ -240,7 +241,7 @@ const guess=t=>/艾瑪特/.test(t)?'艾瑪特':/JC/i.test(t)?'JC':/佳瑪|蘆洲
 function mover(o){if(VIEW)return null;const s=el('select');s.setAttribute('aria-label','換事業部');s.append(...['',...BUS].map(b=>{const x=new Option(b||'未分類',b);x.selected=b===o.bu;return x}));s.onchange=()=>{o.bu=s.value;changed();render()};const l=el('label','move'+(o.bu?'':' need'),o.bu?'⇄':'選部門',s);l.title='換事業部';return l}
 
 /* ---------- 統計：全部自動計算 ---------- */
-const DONE=/^(已完成|完成|已驗收|已結案|結案|已取消|取消)/;
+const DONE=/^(已完成|完成|已驗收|已移交|已結案|結案|已取消|取消)/;
 const live=a=>a.filter(o=>!DONE.test((o.status||'').trim()));
 /* 從「預計節點」抓日期；沒寫年份時，取離這一週最近的那一年 */
 function dateOf(t,week){const m=/(?:(\d{4})\s*[\/年]\s*)?(?<!\d)(\d{1,2})\s*[\/月]\s*(\d{1,2})(?!\d)/.exec(t||'');if(!m)return null;const base=parse(week),mo=+m[2],d=+m[3];
@@ -344,7 +345,7 @@ $('dlgDate').oninput=showDate;
 $('bNew').onclick=()=>{$('dlgDate').value=plus([...weeks.keys()].sort().pop(),7);showDate();$('dlg').showModal()};
 $('dlgNo').onclick=()=>$('dlg').close();
 $('dlgYes').onclick=async()=>{const id=monday($('dlgDate').value);$('dlg').close();
-  if(!weeks.has(id)){if(!await flush()){alert('目前這週還沒存到雲端，尚未建立新的一週。');return}const n=structuredClone(cur),keep=o=>!/^(已完成|完成|已驗收|已結案|結案|已取消|取消)/.test((o.status||'').trim()),yes=$('dlgCarry').checked;n.id=id;n.rev=0;delete n.saveId;for(const k of['c','p','r'])n[k]=yes?n[k].filter(keep):[];[...n.p,...n.r].forEach(o=>o.photos=[]);if(!yes)n.mv='';
+  if(!weeks.has(id)){if(!await flush()){alert('目前這週還沒存到雲端，尚未建立新的一週。');return}const n=structuredClone(cur),keep=o=>!/^(已完成|完成|已驗收|已移交|已結案|結案|已取消|取消)/.test((o.status||'').trim()),yes=$('dlgCarry').checked;n.id=id;n.rev=0;delete n.saveId;for(const k of['c','p','r'])n[k]=yes?n[k].filter(keep):[];[...n.p,...n.r].forEach(o=>o.photos=[]);if(!yes)n.mv='';
     weeks.set(id,n);cur=n;render();scrollTo(0,0);changed();await flush()}else go(id)};
 $('bDelWeek').onclick=async()=>{if(!confirm(`確定刪除 ${label(cur.id)} 整週的內容和照片？所有電腦都會看不到，刪除後無法復原。`))return;clearTimeout(timer);while(saving)await saving;clearTimeout(timer);dirty=false;draft(null);const w=cur,ids=refs(w);
   await work('刪除中…',async()=>{try{if(w.rev)await limit(F.deleteDoc(ref(WEEKS,w.id)))}catch(e){alert('刪除失敗，請檢查網路後再試。');return}remote.delete(w.id);weeks.delete(w.id);cur=null;ids.forEach(killPic);state('已刪除')})};
@@ -410,12 +411,12 @@ $('pmNo').onclick=()=>$('pmDlg').close();
 /* ---------- 已決議的事一鍵通知其他單位：整理成訊息 → 複製／LINE／Email ---------- */
 const ntDay=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`};
 const ntSign=()=>`— 執行長室 設計專案${cur.reporter?' '+cur.reporter:''}　${ntDay()}`;
-const ntOne=o=>[`【決議通知】${o.bu?o.bu+'｜':''}${(o.title||'').trim()}`,o.text?.trim()?`目前狀況：${o.text.trim()}`:'',`決議方向：${(o.dec||'').trim()}`,'請相關單位協助配合辦理，謝謝！','',ntSign()].filter((x,i)=>x!==''||i===4).join('\n');
+const ntOne=o=>[`【決議通知】${o.bu?o.bu+'｜':''}${(o.title||'').trim()}`,o.text?.trim()?`目前狀況：${o.text.trim()}`:'',`決議方向：${(o.dec||'').trim()}`,'後續請各單位自行執行，並直接向常董回報進度，謝謝！','',ntSign()].filter((x,i)=>x!==''||i===4).join('\n');
 function notifyBtn(o){if(VIEW)return null;const b=el('button','ntb'+(o.notified?' done':''),o.notified?`✓ 已通知 ${o.notified}`:'📣 通知相關單位');b.type='button';b.title=o.notified?'再通知一次':'把這項決議傳給其他單位';
   b.onclick=()=>{if(!(o.dec||'').trim()){alert('請先在「決議方向」填寫決議內容。');return}ntOpen('通知相關單位',ntOne(o),`決議通知｜${(o.title||'').trim()}`,[o])};return b}
 let ntList=[],ntSubj='';
 function ntTo(){if(cur.mailTo)return cur.mailTo;const L=[...weeks.values()].sort((a,b)=>b.id.localeCompare(a.id)).find(w=>w.mailTo);if(L)return L.mailTo;try{return localStorage.getItem('weekly-mailto')||''}catch(e){return''}}
-function ntOpen(title,text,subj,list){ntList=list;ntSubj=subj;$('ntTitle').textContent=title;$('ntText').value=text;$('ntTo').value=ntTo();$('ntPdf').textContent=list.length>1?`📎 產生決議事項單 PDF（${list.length} 項，含照片）`:'📎 產生決議事項單 PDF（含照片）';$('ntDlg').showModal();$('ntText').focus()}
+function ntOpen(title,text,subj,list){ntList=list;ntSubj=subj;$('ntTitle').textContent=title;$('ntText').value=text;$('ntTo').value=ntTo();$('ntPdf').textContent=list.length>1?`📎 決議事項單 PDF（${list.length} 項）`:'📎 決議事項單 PDF';$('ntDlg').showModal();$('ntText').focus()}
 $('ntTo').onchange=()=>{const v=$('ntTo').value.replace(/[,;；，、\s]+/g,',').replace(/^,|,$/g,'').replace(/,/g,', ');$('ntTo').value=v;if(cur.mailTo!==v){cur.mailTo=v;changed()}try{localStorage.setItem('weekly-mailto',v)}catch(e){}};
 /* 決議事項單：只印有決議的項目＋各自的照片，跳出列印 → 另存 PDF */
 $('ntPdf').onclick=async()=>{const list=ntList;let pics;
@@ -429,7 +430,8 @@ $('ntPdf').onclick=async()=>{const list=ntList;let pics;
   await Promise.all([...box.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));
   const t=document.title;document.title=(list.length>1?'本週決議事項單_':'決議事項單_')+cur.id;document.body.classList.add('nt-printing');
   const done=()=>{document.body.classList.remove('nt-printing');document.title=t;removeEventListener('afterprint',done)};addEventListener('afterprint',done);print();setTimeout(done,1500)};
-function ntDone(){const d=ntDay();let n=0;for(const o of ntList)if(o.notified!==d){o.notified=d;n++}if(n){changed();render()}}
+// 通知完就算交出去了：標「已通知」、狀態改「已移交」，下週不會再帶入（後續由各單位自己向常董回報）
+function ntDone(){const d=ntDay();let n=0;for(const o of ntList){if(o.notified!==d){o.notified=d;n++}if(!DONE.test((o.status||'').trim())){o.status='已移交';n++}}if(n){changed();render()}}
 $('ntCopy').onclick=async()=>{const t=$('ntText').value;try{await navigator.clipboard.writeText(t)}catch(e){$('ntText').select();document.execCommand('copy')}$('ntCopy').textContent='✓ 已複製，貼到 LINE 或群組就好';setTimeout(()=>$('ntCopy').textContent='📋 複製文字',2500);ntDone()};
 $('ntLine').onclick=()=>{open('https://line.me/R/share?text='+encodeURIComponent($('ntText').value),'_blank','noopener');ntDone()};
 $('ntMail').onclick=()=>{$('ntTo').onchange();location.href='mailto:'+encodeURIComponent($('ntTo').value.replace(/\s+/g,'')).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(ntSubj)+'&body='+encodeURIComponent($('ntText').value);ntDone()};
@@ -437,7 +439,7 @@ $('ntNo').onclick=()=>$('ntDlg').close();
 $('bNtAll').onclick=()=>{const list=cur.r.filter(o=>(o.dec||'').trim());if(!list.length)return alert('這週還沒有填「決議方向」的項目。');
   const by=[...BUS,''].map(b=>[b,list.filter(o=>(o.bu||'')===b)]).filter(x=>x[1].length);let k=0;
   const body=by.map(([b,L])=>`■ ${b||'其他'}\n`+L.map(o=>`${++k}. ${(o.title||'').trim()}\n　決議：${o.dec.trim()}`).join('\n')).join('\n\n');
-  ntOpen('決議彙整通知',`【設計專案｜本週決議事項】${label(cur.id)}\n\n${body}\n\n以上請相關單位協助配合辦理，謝謝！\n\n${ntSign()}`,`設計專案本週決議事項｜${label(cur.id)}`,list)};
+  ntOpen('決議彙整通知',`【設計專案｜本週決議事項】${label(cur.id)}\n\n${body}\n\n以上決議，後續請各單位自行執行，並直接向常董回報進度，謝謝！\n\n${ntSign()}`,`設計專案本週決議事項｜${label(cur.id)}`,list)};
 
 /* ---------- 匯出、備份 ---------- */
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
