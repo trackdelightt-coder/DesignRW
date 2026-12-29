@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>每月打掃分配表</title>
+<meta name="robots" content="noindex"><meta property="og:title" content="每月打掃分配表"><meta property="og:description" content="點開看這個月輪到誰">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--g:#00463c;--g2:#0a5c50;--ink:#14211f;--mut:#5d6b68;--line:#d3dbd9;--lime:#e6f5c8;--red:#c62828;--sat:#2e7d32}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g);color:#fff;color-scheme:light;font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:0 16px;cursor:pointer;font-weight:500;background:var(--g2);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--lime);color:#12302a;font-weight:700}
+:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding:20px 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nav{display:flex;align-items:center;gap:4px}.nav b{font-size:20px;min-width:8.2em;text-align:center}.nav button{width:44px;padding:0;font-size:22px}
+</style>
+<header><h1>每月打掃分配表</h1>
+<div class="bar"><div class="nav"><button id="prev" aria-label="上個月">‹</button><b id="ymt" aria-live="polite"></b><button id="next" aria-label="下個月">›</button></div>
+<button id="undo" disabled>復原</button><button id="jpg" class="main">轉成 JPG</button></div></header>
+<style>
+main{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 330px}}
+.sheet{background:#fff;color:var(--ink);border-radius:10px;overflow:hidden;align-self:start}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.55fr))}
+.wd{text-align:center;padding:10px 0;font-weight:500;font-size:14px;border-bottom:2px solid var(--ink)}
+.d{all:unset;box-sizing:border-box;cursor:pointer;min-height:clamp(92px,11.5vw,122px);border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;position:relative;text-align:center;background:var(--t,#fff)}
+.d:nth-child(7n){border-right:0}.d:hover{box-shadow:inset 0 0 0 2px var(--g)}.d:focus-visible{outline:3px solid #ff6f59;outline-offset:-3px}
+.d i{font-style:normal;text-align:right;padding:4px 6px 0;font-size:14px;color:var(--mut)}
+.d.sat i{color:var(--sat)}.d.sun i{color:var(--red)}.d.today i{font-weight:700;color:var(--ink);text-decoration:underline 2px}
+.d span{flex:1;display:flex;flex-direction:column;justify-content:center;line-height:1.4;padding-bottom:6px;font-weight:500;font-size:clamp(13px,1.6vw,18px);white-space:nowrap}
+.d small{font-size:13px;color:#a33a27;line-height:1.3;padding:0 2px 6px;white-space:normal}
+.d .rest{color:var(--mut);font-weight:400}.d .rest em{font-style:normal;font-size:13px;white-space:normal}
+.d.out{cursor:default;box-shadow:none;background:#fff}.d.out i{color:#b9c2c0}
+aside h2,.duty h2{font-size:20px;margin:0;line-height:1.3}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+#sum{list-style:none;margin:0;padding:0}
+#sum li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:9px 0;border-top:1px solid #2c7467}
+#sum li b{font-weight:500}#sum li strong{font-size:20px;line-height:1.2}#sum li div{grid-column:1/-1;font-size:14px;color:#c4ddd7}
+#carry{border-top:1px solid #2c7467;margin:0;padding:12px 0;color:var(--lime)}
+label.f{display:block;font-size:14px;margin:6px 0}
+select,input[type=text],input[type=number],textarea{width:100%;min-height:44px;border:1px solid #9fb0ac;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);font-size:16px}
+.duty{margin-top:24px;border-top:1px solid #2c7467;padding-top:18px}
+#dt{white-space:pre-wrap;margin:0;max-width:62em}
+.ck{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.ck input{width:20px;height:20px;accent-color:var(--g)}
+#share{margin-top:14px}#share p{font-size:14px;color:#c4ddd7;margin:0 0 8px}#share button{margin-bottom:6px}body:not(.edit) .ed,body:not(.edit) #edR,body:not(.edit) #edD,body:not(.edit) #undo{display:none}body:not(.edit) .d{cursor:default;box-shadow:none}
+#st{font-size:14px;color:#c4ddd7;margin:10px 0 0;min-height:1.5em}
+</style>
+<main><section class="sheet" aria-label="月曆"><div class="cal" id="cal"></div></section>
+<aside><div class="hd"><h2>本月分配</h2><button id="edR">編輯名單</button></div><ul id="sum"></ul><p id="carry"></p>
+<label class="f ed" for="start">本月從哪一組開始</label><select id="start" class="ed"></select>
+<div id="share" class="ed"><p>你正在用編輯連結，可以修改。給同事看請用觀看連結。</p><button id="cpV">複製觀看連結</button> <button id="cpE">複製編輯連結</button></div><p id="st" role="status"></p></aside></main>
+<section class="duty"><div class="hd"><h2 id="area"></h2><button id="edD">編輯內容</button></div><p id="dt"></p>
+<label class="ck"><input type="checkbox" id="inc" checked> JPG 附上打掃內容</label></section>
+</div>
+<style>
+dialog{border:0;border-radius:12px;padding:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff}
+dialog::backdrop{background:#001a16b3}dialog h2{margin:0 0 4px;font-size:22px}dialog p{margin:4px 0 12px;color:var(--mut);font-size:14px}
+.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+dialog button{background:#e9efed;color:var(--ink)}dialog .main{background:var(--g);color:#fff}
+.op{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.op input{width:20px;height:20px;accent-color:var(--g);flex:none}
+#who{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 6px 30px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 72px 40px 40px 40px;gap:6px;margin-bottom:8px;align-items:center}.row button{padding:0}
+@media(max-width:480px){.row{grid-template-columns:repeat(3,1fr) 72px;border-bottom:1px solid var(--line);padding-bottom:8px}.row .nm{grid-column:1/4}}
+#pv{width:min(900px,calc(100vw - 24px))}#pv img{width:100%;display:block;border:1px solid var(--line)}
+</style>
+<dialog id="dd" aria-labelledby="ddt"><h2 id="ddt"></h2><p id="ddp"></p><div id="ops"></div><div id="who"></div>
+<label class="f" for="note">備註（選填，會印在表上）</label><input type="text" id="note" maxlength="12" placeholder="例如：吸地毯">
+<div class="ft"><button data-x>取消</button><button class="main" id="dsv">儲存</button></div></dialog>
+<dialog id="rd" aria-labelledby="rdt"><h2 id="rdt">編輯名單</h2><p id="rdp"></p><div id="rows"></div><button id="addg">＋ 新增一組</button>
+<div class="ft"><button data-x>取消</button><button class="main" id="rsv">儲存</button></div></dialog>
+<dialog id="td" aria-labelledby="tdt"><h2 id="tdt">編輯打掃內容</h2><label class="f" for="ta">區域名稱</label><input type="text" id="ta"><label class="f" for="tx">打掃內容</label><textarea id="tx" rows="9"></textarea>
+<div class="ft"><button data-x>取消</button><button class="main" id="tsv">儲存</button></div></dialog>
+<dialog id="pv" aria-labelledby="pvt"><h2 id="pvt">JPG 圖片</h2><p>電腦按右鍵「另存圖片」，手機長按圖片儲存。LINE 裡面不能存的話，截圖或改用瀏覽器打開。</p><img id="pi" alt="打掃分配表圖片"><div class="ft"><button data-x>關閉</button></div></dialog>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),cl=x=>JSON.parse(JSON.stringify(x)),p2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FIRST='2026-12',LASTHOL=2027,WD='一二三四五六日';
+/* 國定假日（人事行政總處辦公日曆表，只列平日） */
+const HOL={'2026-12-25':'行憲紀念日','2027-01-01':'元旦','2027-02-04':'小年夜','2027-02-05':'除夕','2027-02-08':'春節','2027-02-09':'春節補假','2027-02-10':'春節補假','2027-03-01':'228補假','2027-04-05':'清明節','2027-04-06':'兒童節補假','2027-04-30':'勞動節補假','2027-06-09':'端午節','2027-09-15':'中秋節','2027-09-28':'教師節','2027-10-11':'國慶日補假','2027-10-25':'光復節','2027-12-24':'行憲補假','2027-12-31':'元旦補假'};
+const TINT=['#eef7e2','#fdf0e4','#e6f3f8','#fbe9ec','#f2ecf9','#fdf8da','#e4f5f0','#f0eee8'];
+const EMPTY={rosters:{'2026-12':[]},area:'',duties:''};
+/* 第一次建立用的名單，已加密，只有編輯連結能解開 */
+const SEED='JB0RmysL+hVyZn9IvPiTB5zLmVK9844okMiOSX9yDcmFQUM3MZy3fvkKr23hfFle+dBcAW18tIR1WHUb+JuUT+nSk59ihAOvi3fFSaXxKRFAuCQgFLK8zv1F0G2S3C3SXZ2XQVprIW3HdFfIPHU3+8oofl03XuCUNjpOg+xATe+Dd5Z5xJ/gkXB0dnAx9tkVKFC3POVznW904VOeXxDwXR0a07fHgeVrZnd8J/4nxOH1Yi1BWJEsR0oiCXRWQPYnC4uR9Ip4OZyXKCJeoyZgVRkqbMsY8gqBBnAcmu5hWpmBofFL6gLm4fqInzozbj6ihNdv6zV82W7lqNDp0T940mnmKdYPb9foBqBvTmQVHcXqlUH8bpuoFJTB09N8/kpC95sVrUOdynQDyr+7boLTJaG6vYYDbyus8WZmFXn61BFwIWZ4qgMVj5RJR/Z+eEolQjuljs8IQW1tLlNaLPlWFCkbanzvKTrIUIrS5R1Mda2Lyi0n9jVjS0LvOwAwzTM6LTt1Uxsq4+KDa7c+OPOtasGMNVQ7N7IwPPGgsWm2PEsLroYMp9zDj/SHhQpuhjEBZK/1XsYWfe5FpixxEMVmLsflZpkMKhKkkvFGl81rjZZDfCzV3u5w/qlbbn5ibOX4LPjT3CqVhYnhu1pBxACYffORn4/4g0w1Eprylb6yUQBNqv8Ez5cVzucNQHBqZu37waC5sngj2BCJoZmysQnJi108mhwtG2mZY1gTgnqREEeHvVFhc1tBVZ8tNM/LYtL+zW7i72f13+Kjgjq09nymokwwrIE7qL9G7Hkd6kRxKyHOIhcSz1Fh+U18NSA92baVGywOhaaPPCicvRi0VkP7NBE8pL1gjWUVNZH36MNXqsjinQXHdhlQMgHXdJe/PL2l9NUO3uhi4w7JQhfiBoqbljquYsUhfAJheRwj/WHYeh89UJ3l6EW6ciHSAIrCD4uEoV53oeG2FvMY1Sutb6OBiihV6j1/WCetNAfm3CfqV1EraDl2akYs2LU8Bt/moBGMYFGelZeLCW5Bk9ta2VE30hHjzx1EiqxTlacfTiksDLLox0r1cHOG+YhE1GEU9sIisrVjb0i2jas6zhg9Q7vAsoo5vN5W7fuEPSHdVkZrrpxpDCHiqKO1YSUD+XVXXIbGlRLt96e6sYHpI5DxEGH9NC7tbYfZVopcM6PNayK1PQHO+FYwk4+Cqw==';
+const FIREBASE_CONFIG={"apiKey": "AIzaSyDLCZLP39eUngjGN8szPVVwo8IgPf3wB1M", "authDomain": "designrw-71bb8.firebaseapp.com", "projectId": "designrw-71bb8", "storageBucket": "designrw-71bb8.firebasestorage.app", "messagingSenderId": "48819742649", "appId": "1:48819742649:web:34b20498b7ca9b44633868"};
+const KEY=new URLSearchParams(location.hash.slice(1)).get("k")||"";
+let cfg=cl(EMPTY),mon={},ym,db=null,ready=false,loaded=false,undo=[],draft=null,cur=null;
+const now=new Date(),addM=(m,n)=>{const[y,k]=m.split('-').map(Number),d=new Date(y,k-1+n,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
+const today=now.getFullYear()+'-'+p2(now.getMonth()+1)+'-'+p2(now.getDate());
+/* 每月 20 日後預設開下個月 */
+ym=addM(today.slice(0,7),now.getDate()>=20?1:0);if(ym<FIRST)ym=FIRST;
+const roster=m=>cfg.rosters[Object.keys(cfg.rosters).filter(k=>k<=m).sort().pop()||FIRST];
+const title=m=>{const[y,k]=m.split('-');return y+' 年 '+(+k)+' 月'};
+
+/* 從第一個月逐日推算，假日跳過、未輪完的天數帶到下個月 */
+function plan(target){
+  let idx=0,id=null,used=0,out,startId;
+  for(let m=FIRST;m<=target;m=addM(m,1)){
+    const R=roster(m),M=mon[m]||{},[y,k]=m.split('-').map(Number),n=new Date(y,k,0).getDate();
+    if(id!==null){const j=R.findIndex(g=>g.id===id);if(j<0){idx%=R.length;used=0}else idx=j}
+    if(M.start){const j=R.findIndex(g=>g.id===M.start);if(j>=0){idx=j;used=0}}
+    if(used>=R[idx].days){idx=(idx+1)%R.length;used=0}
+    startId=R[idx].id;const from=used;out=[];
+    for(let d=1;d<=n;d++){
+      const key=m+'-'+p2(d),w=(new Date(y,k-1,d).getDay()+6)%7,o=(M.days||{})[p2(d)]||{};
+      const base=w>4||!!HOL[key],off=o.t==='off'||(base&&o.t!=='work');
+      const c={d,w,key,o,base,hol:HOL[key]||'',off,note:o.note||''};
+      if(!off){c.g=idx;c.names=R[idx].names;if(++used>=R[idx].days){idx=(idx+1)%R.length;used=0}}
+      if(o.t==='who'){c.names=o.names;c.swap=true;c.off=false}
+      out.push(c)
+    }
+    id=R[idx].id;
+    if(m===target)return{days:out,R,startId,from,next:R[idx],used};
+  }
+}
+const cells=P=>{const a=[],[y,k]=ym.split('-').map(Number),f=P.days[0].w,pn=new Date(y,k-1,0).getDate();
+  for(let i=f;i>0;i--)a.push({out:1,d:pn-i+1});a.push(...P.days);let e=1;while(a.length%7)a.push({out:1,d:e++});return a};
+
+function draw(){
+  if(!loaded){$('ymt').textContent=title(ym);$('undo').disabled=true;return}
+  const P=plan(ym);$('ymt').textContent=title(ym);$('prev').disabled=ym<=FIRST;
+  $('cal').innerHTML=[...WD].map(w=>`<div class="wd">${w}</div>`).join('')+cells(P).map(c=>{
+    if(c.out)return`<div class="d out"><i>${p2(c.d)}</i></div>`;
+    const body=c.names?c.names.map(n=>`<div>${esc(n)}</div>`).join(''):c.w>4&&!c.o.t?'':`<div class="rest">休${c.hol&&c.o.t!=='off'?`<br><em>${c.hol}</em>`:''}</div>`;
+    return`<button class="d${c.w===5?' sat':c.w===6?' sun':''}${c.key===today?' today':''}" data-d="${c.d}" ${c.names&&!c.swap?`style="--t:${TINT[c.g%8]}"`:''} aria-label="${c.d}日 ${c.names?esc(c.names.join('、')):'休'} ${esc(c.note)}"><i>${p2(c.d)}</i><span>${body}</span>${c.note||c.swap?`<small>${esc(c.note||'換人')}</small>`:''}</button>`}).join('');
+  const lab=a=>{const r=[];for(const c of a){const l=r[r.length-1];if(l&&P.days.slice(l[1],c.d-1).every(x=>x.off))l[1]=c.d;else r.push([c.d,c.d])}const m=+ym.slice(5);return r.map(([x,y])=>x===y?`${m}/${x}`:`${m}/${x}–${m}/${y}`).join('、')};
+  $('sum').innerHTML=P.R.map((g,i)=>{const a=P.days.filter(c=>c.g===i);return`<li><b>${esc(g.names.join('、'))}</b><strong>${a.length} 天</strong><div>${a.length?lab(a):'本月沒有輪到'}</div></li>`}).join('');
+  const nm=+addM(ym,1).slice(5);
+  $('carry').textContent=P.used?`${P.next.names.join('、')}還有 ${P.next.days-P.used} 天，接到 ${nm} 月。`:`${nm} 月從${P.next.names.join('、')}開始。`;
+  const M=mon[ym]||{};$('start').innerHTML=`<option value="">接續上個月</option>`+P.R.map(g=>`<option value="${esc(g.id)}">${esc(g.names.join('、'))}</option>`).join('');$('start').value=M.start||'';
+  $('area').textContent=cfg.area;$('dt').textContent=cfg.duties;$('undo').disabled=!undo.length;
+  ['edR','edD','start'].forEach(i=>$(i).disabled=!ready);
+  if(+ym.slice(0,4)>LASTHOL)say('這一年的國定假日還沒內建，平日假日需要手動設休假。');
+}
+const say=t=>$('st').textContent=t;
+
+/* 儲存到 Firebase */
+let q=Promise.resolve();
+const REF=()=>db.collection('cleanRoster').doc('main');
+/* 每次寫入都同時蓋一個時間戳到金鑰文件，規則靠它確認這是編輯連結 */
+function commit(fn){const b=db.batch(),t=firebase.firestore.FieldValue.serverTimestamp();b.set(db.collection('cleanKey').doc(KEY),{t});fn(b);return b.commit()}
+function save(kind,m){
+  say('儲存中…');const d=cl(kind==='cfg'?{'cfg.rosters':cfg.rosters,'cfg.area':cfg.area,'cfg.duties':cfg.duties}:{['mon.'+m]:mon[m]||{}});
+  q=q.then(()=>commit(b=>b.update(REF(),d))).then(()=>say('已儲存，大家都看得到'),e=>say(why(e)));
+}
+const why=e=>e?.code==='permission-denied'?'沒有存進去：編輯連結不對，或 Firebase 規則還沒貼好。':'沒有存進去，請檢查網路後再改一次。';
+function change(kind,fn){undo.push({kind,m:ym,v:cl(kind==='cfg'?cfg:mon[ym]||{})});fn();draw();save(kind,ym)}
+$('undo').onclick=()=>{const u=undo.pop();if(!u)return;if(u.kind==='cfg')cfg=u.v;else{mon[u.m]=u.v;ym=u.m}draw();save(u.kind,u.m)};
+
+$('prev').onclick=()=>{ym=addM(ym,-1);say('');draw()};$('next').onclick=()=>{ym=addM(ym,1);say('');draw()};
+$('start').onchange=e=>{const v=e.target.value;change('mon',()=>{const M=mon[ym]||={};if(v)M.start=v;else delete M.start})};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* 單日 */
+$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||!ready)return;
+  cur=plan(ym).days[b.dataset.d-1];$('ddt').textContent=`${+ym.slice(5)} 月 ${cur.d} 日（${WD[cur.w]}）`;$('ddp').textContent=cur.hol||'';
+  const t=cur.o.t||'auto',O=cur.base?[['auto','休假'],['work','要打掃，排入輪值'],['who','指定人員']]:[['auto','照輪值'],['who','換人（後面順序不變）'],['off','休假（後面自動順延）']];
+  $('ops').innerHTML=O.map(([v,l])=>`<label class="op"><input type="radio" name="op" id="op-${v}" value="${v}" ${v===t?'checked':''}>${l}</label>`).join('');
+  const all=[...new Set([...roster(ym).flatMap(g=>g.names),...(cur.o.names||[])])],on=cur.names||[];
+  $('who').innerHTML=all.map((n,i)=>`<label class="ck"><input type="checkbox" id="w-${i}" value="${esc(n)}" ${on.includes(n)?'checked':''}>${esc(n)}</label>`).join('');
+  $('note').value=cur.note;sw();$('dd').showModal()};
+const op=()=>document.querySelector('[name=op]:checked').value,sw=()=>$('who').style.display=op()==='who'?'':'none';
+$('ops').onchange=sw;
+$('dsv').onclick=()=>{const t=op(),names=[...$('who').querySelectorAll(':checked')].map(x=>x.value),note=$('note').value.trim();
+  if(t==='who'&&!names.length){$('ddp').textContent='請至少勾選一位。';return}
+  change('mon',()=>{const M=mon[ym]||={},D=M.days||={},o={};if(t!=='auto')o.t=t;if(t==='who')o.names=names;if(note)o.note=note;if(Object.keys(o).length)D[p2(cur.d)]=o;else delete D[p2(cur.d)]});$('dd').close()};
+
+/* 名單 */
+const sp=s=>s.split(/[\s、,，\/]+/).filter(Boolean);
+function rows(){$('rows').innerHTML=draft.map((g,i)=>`<div class="row" data-i="${i}"><input type="text" class="nm" id="nm-${i}" aria-label="第${i+1}組姓名" placeholder="姓名、姓名" value="${esc(g.names.join('、'))}"><input type="number" class="dy" id="dy-${i}" min="1" max="31" aria-label="第${i+1}組天數" value="${g.days}"><button data-a="-1" aria-label="往上移" ${i?'':'disabled'}>↑</button><button data-a="1" aria-label="往下移" ${i<draft.length-1?'':'disabled'}>↓</button><button data-a="x" aria-label="刪除這組" ${draft.length>1?'':'disabled'}>✕</button></div>`).join('')}
+$('edR').onclick=()=>{draft=cl(roster(ym));$('rdp').textContent=`從 ${title(ym)}起套用，之前的月份不變。姓名用頓號隔開，右邊是天數，每人預設 2 天。`;rows();$('rd').showModal()};
+$('rows').oninput=e=>{const g=draft[e.target.closest('.row').dataset.i];
+  if(e.target.className==='dy')g.days=Math.min(31,Math.max(1,Math.round(+e.target.value)||1));
+  else{const n=sp(e.target.value),a=g.days===Math.max(1,g.names.length)*2;g.names=n;if(a&&n.length){g.days=n.length*2;$('dy-'+e.target.id.slice(3)).value=g.days}}};
+$('rows').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.row').dataset.i,a=b.dataset.a;if(a==='x')draft.splice(i,1);else{const[g]=draft.splice(i,1);draft.splice(i+ +a,0,g)}rows()};
+$('addg').onclick=()=>{draft.push({id:'g'+Date.now().toString(36),names:[],days:2});rows();$('nm-'+(draft.length-1)).focus()};
+$('rsv').onclick=()=>{const r=draft.filter(g=>g.names.length);if(!r.length){$('rdp').textContent='至少要有一組。';return}change('cfg',()=>cfg.rosters[ym]=cl(r));$('rd').close()};
+
+/* 打掃內容 */
+$('edD').onclick=()=>{$('ta').value=cfg.area;$('tx').value=cfg.duties;$('td').showModal()};
+$('tsv').onclick=()=>{change('cfg',()=>{cfg.area=$('ta').value.trim();cfg.duties=$('tx').value.trimEnd()});$('td').close()};
+
+/* JPG */
+async function jpg(){
+  const P=plan(ym),C=cells(P),F='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif',all=title(ym)+cfg.area+cfg.duties+'星期一二三四五六日休0123456789'+P.days.map(c=>(c.names||[]).join('')+c.note+c.hol).join('')+'換人';
+  try{await Promise.race([Promise.all([400,500,700].map(w=>document.fonts.load(w+' 30px "Noto Sans TC"',all))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  const W=1680,X=40,cw=(W-80)/7,ch=206,top=230,n=C.length/7,cv=document.createElement('canvas'),x=cv.getContext('2d');
+  const ft=(s,w=400)=>x.font=w+' '+s+'px '+F;let L=[];
+  if($('inc').checked){ft(27);for(const ln of cfg.duties.split('\n')){let s='';for(const c of ln){if(x.measureText(s+c).width>W-140){L.push(s);s='　'}s+=c}L.push(s)}}
+  const by=top+n*ch+34;cv.width=W;cv.height=by+(L.length?L.length*44+50:0)+10;
+  x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);x.textAlign='center';x.fillStyle='#14211f';
+  ft(60,700);x.fillText(title(ym),W/2,86);ft(30,500);x.fillStyle='#00463c';x.fillText(cfg.area+' 打掃分配表',W/2,140);
+  ft(28,500);[...WD].forEach((w,i)=>{x.fillStyle=i===5?'#2e7d32':i===6?'#c62828':'#14211f';x.fillText('星期'+w,X+cw*(i+.5),208)});
+  C.forEach((c,i)=>{const a=X+i%7*cw,b=top+(i/7|0)*ch,m=a+cw/2;
+    if(c.names&&!c.swap){x.fillStyle=TINT[c.g%8];x.fillRect(a,b,cw,ch)}
+    x.strokeStyle='#c3cdca';x.lineWidth=1.5;x.strokeRect(a,b,cw,ch);
+    x.textAlign='right';ft(26);x.fillStyle=c.out?'#b9c2c0':c.w===5?'#2e7d32':c.w===6?'#c62828':'#5d6b68';x.fillText(p2(c.d),a+cw-12,b+32);x.textAlign='center';
+    if(c.out)return;const note=c.note||(c.swap?'換人':'');
+    const T=c.names||(c.w>4&&!c.o.t?[]:['休']),lh=T.length>3?Math.min(42,130/T.length):42,mid=b+(note?104:118);
+    ft(Math.min(34,lh*.82),c.names?500:400);x.fillStyle=c.names?'#14211f':'#5d6b68';
+    T.forEach((t,j)=>x.fillText(t,m,mid+(j-(T.length-1)/2)*lh+12,cw-12));
+    if(!c.names&&c.hol&&c.o.t!=='off'){ft(23);x.fillText(c.hol,m,mid+50)}
+    if(note){ft(23,500);x.fillStyle='#a33a27';x.fillText(note,m,b+ch-13,cw-12)}});
+  x.fillStyle='#14211f';x.fillRect(X,top-2,W-80,4);
+  if(L.length){x.strokeStyle='#14211f';x.lineWidth=2;x.strokeRect(X,by,W-80,L.length*44+30);x.textAlign='left';ft(27);x.fillStyle='#14211f';L.forEach((l,i)=>x.fillText(l,X+24,by+48+i*44))}
+  return new Promise(r=>cv.toBlob(r,'image/jpeg',.94));
+}
+$('jpg').onclick=async()=>{if(!loaded)return;const b=$('jpg');b.disabled=true;say('產生圖片中…');
+  try{const f=await jpg();if(!matchMedia('(pointer:coarse)').matches){const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=`打掃分配表_${ym}.jpg`;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);say('JPG 已下載');return}
+    const r=new FileReader();r.onload=()=>{$('pi').src=r.result;$('pv').showModal();say('')};r.readAsDataURL(f)}
+  catch(e){say('圖片產生失敗，請再按一次')}finally{b.disabled=false}};
+
+const copy=(t,ok)=>navigator.clipboard.writeText(t).then(()=>say(ok),()=>say('請手動複製：'+t));
+$('cpV').onclick=()=>copy(location.href.split('#')[0],'已複製觀看連結，可以貼到 LINE。');
+$('cpE').onclick=()=>copy(location.href,'已複製編輯連結，只給要改班表的人。');
+addEventListener('hashchange',()=>location.reload());
+async function unseal(){const raw=Uint8Array.from(atob(SEED),c=>c.charCodeAt(0)),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(KEY)),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12))))}
+let seeding=false;
+async function first(){if(seeding)return;seeding=true;say('第一次使用，正在建立名單…');let c;
+  try{c=await unseal()}catch(e){return say('編輯連結不完整，請重新複製整段網址。')}
+  try{await commit(b=>b.set(REF(),{cfg:c,mon:{}}));say('名單已建立，可以開始使用。')}catch(e){say(why(e))}}
+function boot(){
+  draw();if(KEY)document.body.classList.add('edit');['edR','edD','start'].forEach(i=>$(i).disabled=true);
+  if(!window.firebase)return say('連不上資料庫，請檢查網路後重新整理。');
+  say('讀取中…');firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+  REF().onSnapshot({includeMetadataChanges:true},s=>{
+    if(!s.exists){if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;return KEY?first():say('班表還沒建立，請負責人先打開編輯連結。')}
+    if(!loaded&&s.metadata.hasPendingWrites)return;
+    const d=s.data();cfg=cl(d.cfg);mon=cl(d.mon||{});
+    if(!loaded){loaded=true;ready=!!KEY;say('')}
+    draw()
+  },e=>say(e.code==='permission-denied'?'讀不到班表：Firebase 規則還沒貼好。':'讀不到班表，請重新整理。'));
+}
+boot();
+}
+</script></body></html>
