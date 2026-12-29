@@ -57,7 +57,7 @@ select,input[type=text],input[type=number],textarea{width:100%;min-height:44px;b
 <main><section class="sheet" aria-label="月曆"><div class="cal" id="cal"></div></section>
 <aside><div class="hd"><h2>本月分配</h2><button id="edR">編輯名單</button></div><ul id="sum"></ul><p id="carry"></p>
 <label class="f ed" for="start">本月從哪一組開始</label><select id="start" class="ed"></select>
-<div id="share" class="ed"><p>你正在用編輯連結，可以修改。給同事看請用觀看連結。</p><button id="cpV">複製觀看連結</button> <button id="cpE">複製編輯連結</button></div><p id="st" role="status"></p></aside></main>
+<label class="f ed" for="fit">天數不夠輪完時</label><select id="fit" class="ed"><option value="1">本月輪完，人多的組少排幾天</option><option value="0">剩下的接到下個月</option></select><div id="share" class="ed"><p>你正在用編輯連結，可以修改。給同事看請用觀看連結。</p><button id="cpV">複製觀看連結</button> <button id="cpE">複製編輯連結</button></div><p id="st" role="status"></p></aside></main>
 <section class="duty"><div class="hd"><h2 id="area"></h2><button id="edD">編輯內容</button></div><p id="dt"></p>
 <label class="ck"><input type="checkbox" id="inc" checked> JPG 附上打掃內容</label></section>
 </div>
@@ -70,6 +70,7 @@ dialog button{background:#e9efed;color:var(--ink)}dialog .main{background:var(--
 #who{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 6px 30px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 72px 40px 40px 40px;gap:6px;margin-bottom:8px;align-items:center}.row button{padding:0}
 @media(max-width:480px){.row{grid-template-columns:repeat(3,1fr) 72px;border-bottom:1px solid var(--line);padding-bottom:8px}.row .nm{grid-column:1/4}}
+#td{width:min(820px,calc(100vw - 24px))}.oc{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}.oc [hidden]{display:none}#ocs{margin:8px 0}#oci{max-width:100%;max-height:34vh;display:block;border:1px solid var(--line)}#oci[hidden]{display:none}
 #pv{width:min(900px,calc(100vw - 24px))}#pv img{width:100%;display:block;border:1px solid var(--line)}
 </style>
 <dialog id="dd" aria-labelledby="ddt"><h2 id="ddt"></h2><p id="ddp"></p><div id="ops"></div><div id="who"></div>
@@ -77,7 +78,7 @@ dialog button{background:#e9efed;color:var(--ink)}dialog .main{background:var(--
 <div class="ft"><button data-x>取消</button><button class="main" id="dsv">儲存</button></div></dialog>
 <dialog id="rd" aria-labelledby="rdt"><h2 id="rdt">編輯名單</h2><p id="rdp"></p><div id="rows"></div><button id="addg">＋ 新增一組</button>
 <div class="ft"><button data-x>取消</button><button class="main" id="rsv">儲存</button></div></dialog>
-<dialog id="td" aria-labelledby="tdt"><h2 id="tdt">編輯打掃內容</h2><label class="f" for="ta">區域名稱</label><input type="text" id="ta"><label class="f" for="tx">打掃內容</label><textarea id="tx" rows="9"></textarea>
+<dialog id="td" aria-labelledby="tdt"><h2 id="tdt">編輯打掃內容</h2><label class="f" for="ta">區域名稱</label><input type="text" id="ta"><div class="oc"><button id="ocb" type="button">上傳圖片轉文字</button> <button id="ocr0" type="button" hidden>還原原本文字</button><input type="file" id="ocf" accept="image/*" hidden></div><p id="ocs" role="status">可以選 JPG、PNG，或直接按 Ctrl+V 貼上截圖。</p><img id="oci" alt="上傳的圖片，用來對照文字" hidden><label class="f" for="tx">打掃內容</label><textarea id="tx" rows="9"></textarea>
 <div class="ft"><button data-x>取消</button><button class="main" id="tsv">儲存</button></div></dialog>
 <dialog id="pv" aria-labelledby="pvt"><h2 id="pvt">JPG 圖片</h2><p>電腦按右鍵「另存圖片」，手機長按圖片儲存。LINE 裡面不能存的話，截圖或改用瀏覽器打開。</p><img id="pi" alt="打掃分配表圖片"><div class="ft"><button data-x>關閉</button></div></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -92,7 +93,7 @@ const HOL={'2026-12-25':'行憲紀念日','2027-01-01':'元旦','2027-02-04':'�
 const TINT=['#eef7e2','#fdf0e4','#e6f3f8','#fbe9ec','#f2ecf9','#fdf8da','#e4f5f0','#f0eee8'];
 const EMPTY={rosters:{'2026-12':[]},area:'',duties:''};
 /* 第一次建立用的名單，已加密，只有編輯連結能解開 */
-const SEED='JB0RmysL+hVyZn9IvPiTB5zLmVK9844okMiOSX9yDcmFQUM3MZy3fvkKr23hfFle+dBcAW18tIR1WHUb+JuUT+nSk59ihAOvi3fFSaXxKRFAuCQgFLK8zv1F0G2S3C3SXZ2XQVprIW3HdFfIPHU3+8oofl03XuCUNjpOg+xATe+Dd5Z5xJ/gkXB0dnAx9tkVKFC3POVznW904VOeXxDwXR0a07fHgeVrZnd8J/4nxOH1Yi1BWJEsR0oiCXRWQPYnC4uR9Ip4OZyXKCJeoyZgVRkqbMsY8gqBBnAcmu5hWpmBofFL6gLm4fqInzozbj6ihNdv6zV82W7lqNDp0T940mnmKdYPb9foBqBvTmQVHcXqlUH8bpuoFJTB09N8/kpC95sVrUOdynQDyr+7boLTJaG6vYYDbyus8WZmFXn61BFwIWZ4qgMVj5RJR/Z+eEolQjuljs8IQW1tLlNaLPlWFCkbanzvKTrIUIrS5R1Mda2Lyi0n9jVjS0LvOwAwzTM6LTt1Uxsq4+KDa7c+OPOtasGMNVQ7N7IwPPGgsWm2PEsLroYMp9zDj/SHhQpuhjEBZK/1XsYWfe5FpixxEMVmLsflZpkMKhKkkvFGl81rjZZDfCzV3u5w/qlbbn5ibOX4LPjT3CqVhYnhu1pBxACYffORn4/4g0w1Eprylb6yUQBNqv8Ez5cVzucNQHBqZu37waC5sngj2BCJoZmysQnJi108mhwtG2mZY1gTgnqREEeHvVFhc1tBVZ8tNM/LYtL+zW7i72f13+Kjgjq09nymokwwrIE7qL9G7Hkd6kRxKyHOIhcSz1Fh+U18NSA92baVGywOhaaPPCicvRi0VkP7NBE8pL1gjWUVNZH36MNXqsjinQXHdhlQMgHXdJe/PL2l9NUO3uhi4w7JQhfiBoqbljquYsUhfAJheRwj/WHYeh89UJ3l6EW6ciHSAIrCD4uEoV53oeG2FvMY1Sutb6OBiihV6j1/WCetNAfm3CfqV1EraDl2akYs2LU8Bt/moBGMYFGelZeLCW5Bk9ta2VE30hHjzx1EiqxTlacfTiksDLLox0r1cHOG+YhE1GEU9sIisrVjb0i2jas6zhg9Q7vAsoo5vN5W7fuEPSHdVkZrrpxpDCHiqKO1YSUD+XVXXIbGlRLt96e6sYHpI5DxEGH9NC7tbYfZVopcM6PNayK1PQHO+FYwk4+Cqw==';
+const SEED='gpD3gzgZ1SZUMPNKAlMQnhgzzdhSLJ3TkZmK9NEfJFaPWtO8EPIGFwjWyIRbC6ijcJqWW9gpjMeC+We8aHVqu69Ug/afDmw2OCpEmEuWYi5MpsBYEqZQ3k18KGcYaVLeaCy28CJU0zIQkAtVmkbxZD3Rz0qyYsh0FW7D1aOgJ+Ucd+x+cpbQzFuLwD6clcmsJ72pHEg+T5QeCII3mKQ5v3/BJ+Riaf9T5oAXraWz/4ahssdZdZ0p8VHSXquvDCF2reayw39LEf6CTdg+uvwrmzYE6Z55mGdN6gmzl8iqGkRc3pcjr0vw+3F+HODPqLiPPS/oIPnT6oBNTQ48K3LLYNZDuaZxQ56YDgIE1dBaQKdPILm08Ujc2+rIo+EyqSwBJvyjoQo+p2JMwm6I4sp+z/aa/P/FO5o6Sh57OgbeEW7tCLrpWckysL4huS6VWO8odIPLClwsTK0agzfh12MkxMsTmPuPFJawQgsiTLm5HyklTLgHsi8FfRyZgEVU7gsl8Y7yEA46IAgmAKWfAaxhiPa7PdHYT1xFSDLqnO0xOw+g+T5CgrtB4Jkh0QoIiPxQm4A2OixWmAJ4GGx3XUdk7gFjFO6kl7+cYFmFCjSTdGpBVkqilIQrlZQN287TYQBpfE9g1pdQw4Hv1belnSzk3YR6tJL/Rjk5SVOtFE25Nxa3tGuUoCkjFM3l0fBFgIVLH1Iljp5e1AqLWu82XwFK+ifK/YyXJ8IS3CUwcaOGRsQiRmBQtg3/8TEqyDcKQBf2XyTFcUsajx1guIp9TSViVYqKRDmYQYC/cjDnapDKflZOwZFMorTN3v6rP08bjiasjVa/EGk9DfQcGdXL46XOe57fQvbho7Jsu2yVijk55BcKOcyYEHhb65/kFVMZOEyuk1PllPAXDuABzN94HQOli6/qvKny90PJb/KB97eROlElLWwQrsi5Wd3rQL6vZh7NSSRg+3g5MfR06y4V7HznZ7m81JYU9iJ7Hk2zEyD/sU7XkuZ3OvWeOwXBuBTEB4NDe9X26Vt92C2YgIhsws56gMH+K84uAmacjGLrU8ozNx2VXhQKJdPyZDql9LmB0KjfwNPNIXNTsknbDWabL4pMQJ6ulU/VGLN2AXympKF0//e3Iun756t7Jr4uhuJGe+VQ3B0M3tT8IwoSa54fP/Bjp1H26EhdnY8vkptOXFTwwPjXoBZBGVTyTQ==';
 const FIREBASE_CONFIG={"apiKey": "AIzaSyDLCZLP39eUngjGN8szPVVwo8IgPf3wB1M", "authDomain": "designrw-71bb8.firebaseapp.com", "projectId": "designrw-71bb8", "storageBucket": "designrw-71bb8.firebasestorage.app", "messagingSenderId": "48819742649", "appId": "1:48819742649:web:34b20498b7ca9b44633868"};
 const KEY=new URLSearchParams(location.hash.slice(1)).get("k")||"";
 let cfg=cl(EMPTY),mon={},ym,db=null,ready=false,loaded=false,undo=[],draft=null,cur=null;
@@ -103,25 +104,38 @@ ym=addM(today.slice(0,7),now.getDate()>=20?1:0);if(ym<FIRST)ym=FIRST;
 const roster=m=>cfg.rosters[Object.keys(cfg.rosters).filter(k=>k<=m).sort().pop()||FIRST];
 const title=m=>{const[y,k]=m.split('-');return y+' 年 '+(+k)+' 月'};
 
-/* 從第一個月逐日推算，假日跳過、未輪完的天數帶到下個月 */
+/* 天數不夠時，從天數最多的組開始各少排一天；同組的人自己併一天，每人次數不變。一個人的組不會被縮 */
+function shrink(G,need){
+  const D=G.map(g=>g.days),min=G.map(g=>Math.ceil(g.days/g.names.length));
+  while(need>0){let b=-1;G.forEach((g,i)=>{if(D[i]>min[i]&&(b<0||D[i]>D[b]||(D[i]===D[b]&&g.names.length>G[b].names.length)))b=i});if(b<0)break;D[b]--;need--}
+  return D;
+}
+/* 從第一個月逐月推算。fit＝每月輪完；否則沒輪完的天數帶到下個月 */
 function plan(target){
-  let idx=0,id=null,used=0,out,startId;
+  const fit=cfg.fit!==false;let idx=0,id=null,used=0;
   for(let m=FIRST;m<=target;m=addM(m,1)){
-    const R=roster(m),M=mon[m]||{},[y,k]=m.split('-').map(Number),n=new Date(y,k,0).getDate();
+    const R=roster(m),M=mon[m]||{},[y,k]=m.split('-').map(Number),n=new Date(y,k,0).getDate(),out=[];
     if(id!==null){const j=R.findIndex(g=>g.id===id);if(j<0){idx%=R.length;used=0}else idx=j}
     if(M.start){const j=R.findIndex(g=>g.id===M.start);if(j>=0){idx=j;used=0}}
     if(used>=R[idx].days){idx=(idx+1)%R.length;used=0}
-    startId=R[idx].id;const from=used;out=[];
     for(let d=1;d<=n;d++){
       const key=m+'-'+p2(d),w=(new Date(y,k-1,d).getDay()+6)%7,o=(M.days||{})[p2(d)]||{};
       const base=w>4||!!HOL[key],off=o.t==='off'||(base&&o.t!=='work');
-      const c={d,w,key,o,base,hol:HOL[key]||'',off,note:o.note||''};
-      if(!off){c.g=idx;c.names=R[idx].names;if(++used>=R[idx].days){idx=(idx+1)%R.length;used=0}}
-      if(o.t==='who'){c.names=o.names;c.swap=true;c.off=false}
-      out.push(c)
+      out.push({d,w,key,o,base,hol:HOL[key]||'',off,note:o.note||'',gs:[]})
+    }
+    const W=out.filter(c=>!c.off),info={work:W.length,total:R.reduce((a,g)=>a+g.days,0),miss:0};let rest=W;
+    if(fit){
+      used=0;const ord=R.map((_,i)=>(idx+i)%R.length),G=ord.map(i=>R[i]),D=shrink(G,Math.max(0,info.total-W.length));
+      let p=0;ord.forEach((g,i)=>{for(let x=0;x<D[i];x++)W[p+x]?W[p+x].gs.push(g):info.miss++;p+=D[i]});
+      rest=W.slice(p);
+    }
+    for(const c of rest){c.gs=[idx];if(++used>=R[idx].days){idx=(idx+1)%R.length;used=0}}
+    for(const c of out){
+      if(c.gs.length)c.names=c.gs.flatMap(g=>R[g].names),c.g=c.gs[0];
+      if(c.o.t==='who'){c.names=c.o.names;c.swap=true;c.off=false}
     }
     id=R[idx].id;
-    if(m===target)return{days:out,R,startId,from,next:R[idx],used};
+    if(m===target)return{days:out,R,fit,info,next:R[idx],used};
   }
 }
 const cells=P=>{const a=[],[y,k]=ym.split('-').map(Number),f=P.days[0].w,pn=new Date(y,k-1,0).getDate();
@@ -135,12 +149,17 @@ function draw(){
     const body=c.names?c.names.map(n=>`<div>${esc(n)}</div>`).join(''):c.w>4&&!c.o.t?'':`<div class="rest">休${c.hol&&c.o.t!=='off'?`<br><em>${c.hol}</em>`:''}</div>`;
     return`<button class="d${c.w===5?' sat':c.w===6?' sun':''}${c.key===today?' today':''}" data-d="${c.d}" ${c.names&&!c.swap?`style="--t:${TINT[c.g%8]}"`:''} aria-label="${c.d}日 ${c.names?esc(c.names.join('、')):'休'} ${esc(c.note)}"><i>${p2(c.d)}</i><span>${body}</span>${c.note||c.swap?`<small>${esc(c.note||'換人')}</small>`:''}</button>`}).join('');
   const lab=a=>{const r=[];for(const c of a){const l=r[r.length-1];if(l&&P.days.slice(l[1],c.d-1).every(x=>x.off))l[1]=c.d;else r.push([c.d,c.d])}const m=+ym.slice(5);return r.map(([x,y])=>x===y?`${m}/${x}`:`${m}/${x}–${m}/${y}`).join('、')};
-  $('sum').innerHTML=P.R.map((g,i)=>{const a=P.days.filter(c=>c.g===i);return`<li><b>${esc(g.names.join('、'))}</b><strong>${a.length} 天</strong><div>${a.length?lab(a):'本月沒有輪到'}</div></li>`}).join('');
+  $('sum').innerHTML=P.R.map((g,i)=>{const a=P.days.filter(c=>c.gs.includes(i));return`<li><b>${esc(g.names.join('、'))}</b><strong>${a.length} 天</strong><div>${a.length?lab(a):'本月沒有輪到'}${P.fit&&a.length&&a.length<g.days&&!P.info.miss?`<br>少排 ${g.days-a.length} 天，請自己併天，每人次數不變`:''}</div></li>`}).join('');
   const nm=+addM(ym,1).slice(5);
-  $('carry').textContent=P.used?`${P.next.names.join('、')}還有 ${P.next.days-P.used} 天，接到 ${nm} 月。`:`${nm} 月從${P.next.names.join('、')}開始。`;
-  const M=mon[ym]||{};$('start').innerHTML=`<option value="">接續上個月</option>`+P.R.map(g=>`<option value="${esc(g.id)}">${esc(g.names.join('、'))}</option>`).join('');$('start').value=M.start||'';
+  const go=`${nm} 月從${P.next.names.join('、')}開始。`,I=P.info;
+  $('carry').textContent=!P.fit?(P.used?`${P.next.names.join('、')}還有 ${P.next.days-P.used} 天，接到 ${nm} 月。`:go)
+    :I.miss?`本月只有 ${I.work} 天，就算同組一起掃也排不完，差 ${I.miss} 天。`
+    :I.work<I.total?`輪完要 ${I.total} 天，本月只有 ${I.work} 天，所以人多的組少排 ${I.total-I.work} 天，本月全部輪完。`
+    :I.work>I.total?`本月全部輪完，多出 ${I.work-I.total} 天從頭接著輪。`:'本月剛好全部輪完。';
+  $('fit').value=P.fit?'1':'0';
+  const M=mon[ym]||{};$('start').innerHTML=`<option value="">自動</option>`+P.R.map(g=>`<option value="${esc(g.id)}">${esc(g.names.join('、'))}</option>`).join('');$('start').value=M.start||'';
   $('area').textContent=cfg.area;$('dt').textContent=cfg.duties;$('undo').disabled=!undo.length;
-  ['edR','edD','start'].forEach(i=>$(i).disabled=!ready);
+  ['edR','edD','start','fit'].forEach(i=>$(i).disabled=!ready);
   if(+ym.slice(0,4)>LASTHOL)say('這一年的國定假日還沒內建，平日假日需要手動設休假。');
 }
 const say=t=>$('st').textContent=t;
@@ -151,7 +170,7 @@ const REF=()=>db.collection('cleanRoster').doc('main');
 /* 每次寫入都同時蓋一個時間戳到金鑰文件，規則靠它確認這是編輯連結 */
 function commit(fn){const b=db.batch(),t=firebase.firestore.FieldValue.serverTimestamp();b.set(db.collection('cleanKey').doc(KEY),{t});fn(b);return b.commit()}
 function save(kind,m){
-  say('儲存中…');const d=cl(kind==='cfg'?{'cfg.rosters':cfg.rosters,'cfg.area':cfg.area,'cfg.duties':cfg.duties}:{['mon.'+m]:mon[m]||{}});
+  say('儲存中…');const d=cl(kind==='cfg'?{'cfg.rosters':cfg.rosters,'cfg.area':cfg.area,'cfg.duties':cfg.duties,'cfg.fit':cfg.fit!==false}:{['mon.'+m]:mon[m]||{}});
   q=q.then(()=>commit(b=>b.update(REF(),d))).then(()=>say('已儲存，大家都看得到'),e=>say(why(e)));
 }
 const why=e=>e?.code==='permission-denied'?'沒有存進去：編輯連結不對，或 Firebase 規則還沒貼好。':'沒有存進去，請檢查網路後再改一次。';
@@ -159,6 +178,7 @@ function change(kind,fn){undo.push({kind,m:ym,v:cl(kind==='cfg'?cfg:mon[ym]||{})
 $('undo').onclick=()=>{const u=undo.pop();if(!u)return;if(u.kind==='cfg')cfg=u.v;else{mon[u.m]=u.v;ym=u.m}draw();save(u.kind,u.m)};
 
 $('prev').onclick=()=>{ym=addM(ym,-1);say('');draw()};$('next').onclick=()=>{ym=addM(ym,1);say('');draw()};
+$('fit').onchange=e=>change('cfg',()=>{cfg.fit=e.target.value==='1'});
 $('start').onchange=e=>{const v=e.target.value;change('mon',()=>{const M=mon[ym]||={};if(v)M.start=v;else delete M.start})};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
@@ -188,8 +208,34 @@ $('addg').onclick=()=>{draft.push({id:'g'+Date.now().toString(36),names:[],days:
 $('rsv').onclick=()=>{const r=draft.filter(g=>g.names.length);if(!r.length){$('rdp').textContent='至少要有一組。';return}change('cfg',()=>cfg.rosters[ym]=cl(r));$('rd').close()};
 
 /* 打掃內容 */
-$('edD').onclick=()=>{$('ta').value=cfg.area;$('tx').value=cfg.duties;$('td').showModal()};
+$('edD').onclick=()=>{$('ocr0').hidden=$('oci').hidden=true;os('可以選 JPG、PNG，或直接按 Ctrl+V 貼上截圖。');$('ta').value=cfg.area;$('tx').value=cfg.duties;$('td').showModal()};
 $('tsv').onclick=()=>{change('cfg',()=>{cfg.area=$('ta').value.trim();cfg.duties=$('tx').value.trimEnd()});$('td').close()};
+
+/* 圖片轉文字：在瀏覽器裡辨識，圖片不會上傳到別的地方 */
+const os=t=>$('ocs').textContent=t;let before='',busy=false,shown='';
+const tess=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=ok;e.onerror=()=>no(Error('net'));document.head.append(e)});
+const tidy=t=>{const L=t.split('\n').map(l=>l.trim().replace(/^(玄|万|碾|女|去(?!除))(?=\S)/,'★').replace(/^★\s*/,'★').replace(/(室\)?)一(?=[為回])/g,'$1－').replace(/ *[:：] *(?!\d)/g,'：').replace(/ +(?=[【、，])/g,'').replace(/,/g,'，')).filter(Boolean),st=L.some(l=>l[0]==='★');return L.map(l=>st&&l[0]!=='★'?'　'+l:l).join('\n')};
+async function ocr(file){
+  if(busy)return;if(!file||!file.type.startsWith('image/'))return os('這不是圖片，請選 JPG 或 PNG。');
+  busy=true;$('ocb').disabled=$('tsv').disabled=true;let w;
+  try{
+    if(shown)URL.revokeObjectURL(shown);const im=$('oci');im.src=shown=URL.createObjectURL(file);
+    try{await im.decode()}catch(e){im.hidden=true;return os('這張圖打不開，請換成 JPG 或 PNG。')}
+    im.hidden=false;os('準備中，第一次要下載辨識資料，請等一下…');await tess();
+    const k=Math.min(3,(im.naturalWidth>2400?2400:Math.max(1920,im.naturalWidth))/im.naturalWidth),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+    w=await Tesseract.createWorker('chi_tra',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/chi_tra/4.0.0_best_int',logger:m=>{if(m.status==='recognizing text')os('辨識中… '+Math.round(m.progress*100)+'%')}});
+    await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+    const {data}=await w.recognize(c),t=tidy(data.text);
+    if(!t)return os('這張圖找不到文字，請換一張清楚一點的。');
+    if($('ocr0').hidden)before=$('tx').value;$('tx').value=t;$('ocr0').hidden=false;
+    os(data.confidence<70?'這張圖太小或太模糊，錯字會很多。建議換清楚的圖，或按「還原原本文字」。':'轉好了，請對照圖片檢查錯字，確認後按「儲存」。')
+  }catch(e){os('辨識失敗，請檢查網路後再試一次。')}
+  finally{busy=false;$('ocb').disabled=$('tsv').disabled=false;$('ocf').value='';w?.terminate()}
+}
+$('ocb').onclick=()=>$('ocf').click();$('ocf').onchange=e=>e.target.files[0]&&ocr(e.target.files[0]);
+$('ocr0').onclick=()=>{$('tx').value=before;$('ocr0').hidden=true;$('oci').hidden=true;os('已還原。')};
+$('td').addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();ocr(f)}});
 
 /* JPG */
 async function jpg(){
@@ -232,7 +278,7 @@ async function first(){if(seeding)return;seeding=true;say('第一次使用，正
   try{c=await unseal()}catch(e){return say('編輯連結不完整，請重新複製整段網址。')}
   try{await commit(b=>b.set(REF(),{cfg:c,mon:{}}));say('名單已建立，可以開始使用。')}catch(e){say(why(e))}}
 function boot(){
-  draw();if(KEY)document.body.classList.add('edit');['edR','edD','start'].forEach(i=>$(i).disabled=true);
+  draw();if(KEY)document.body.classList.add('edit');['edR','edD','start','fit'].forEach(i=>$(i).disabled=true);
   if(!window.firebase)return say('連不上資料庫，請檢查網路後重新整理。');
   say('讀取中…');firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
   REF().onSnapshot({includeMetadataChanges:true},s=>{
