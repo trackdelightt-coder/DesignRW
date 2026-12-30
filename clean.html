@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{--g:#00463c;--g2:#0a5c50;--ink:#14211f;--mut:#5d6b68;--line:#d3dbd9;--lime:#e6f5c8;--red:#c62828;--sat:#2e7d32}
+:root{--g:#00463c;--g2:#0a5c50;--ink:#14211f;--mut:#5d6b68;--line:#d3dbd9;--lime:#e6f5c8;--red:#c62828;--sat:#c62828}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--g);color:#fff;color-scheme:light;font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -32,6 +32,7 @@ main{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 .sheet{background:#fff;color:var(--ink);border-radius:10px;overflow:hidden;align-self:start}
 .cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.55fr))}
 .wd{text-align:center;padding:10px 0;font-weight:500;font-size:14px;border-bottom:2px solid var(--ink)}
+.wd:nth-child(6),.wd:nth-child(7){color:var(--red)}
 .d{all:unset;box-sizing:border-box;cursor:pointer;min-height:clamp(92px,11.5vw,122px);border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;position:relative;text-align:center;background:var(--t,#fff)}
 .d:nth-child(7n){border-right:0}.d:hover{box-shadow:inset 0 0 0 2px var(--g)}.d:focus-visible{outline:3px solid #ff6f59;outline-offset:-3px}
 .d i{font-style:normal;text-align:right;padding:4px 6px 0;font-size:14px;color:var(--mut)}
@@ -56,7 +57,7 @@ select,input[type=text],input[type=number],textarea{width:100%;min-height:44px;b
 </style>
 <main><section class="sheet" aria-label="月曆"><div class="cal" id="cal"></div></section>
 <aside><div class="hd"><h2>本月分配</h2><button id="edR">編輯名單</button></div><ul id="sum"></ul><p id="carry"></p>
-<label class="f ed" for="start">本月從哪一組開始</label><select id="start" class="ed"></select>
+<label class="f ed" for="zone">本月打掃區域</label><select id="zone" class="ed"></select><label class="f ed" for="start">本月從哪一組開始</label><select id="start" class="ed"></select>
 <label class="f ed" for="fit">天數不夠輪完時</label><select id="fit" class="ed"><option value="1">本月輪完，人多的組少排幾天</option><option value="0">剩下的接到下個月</option></select><div id="share" class="ed"><p>你正在用編輯連結，可以修改。給同事看請用觀看連結。</p><button id="cpV">複製觀看連結</button> <button id="cpE">複製編輯連結</button></div><p id="st" role="status"></p></aside></main>
 <section class="duty"><div class="hd"><h2 id="area"></h2><button id="edD">編輯內容</button></div><p id="dt"></p>
 <label class="ck"><input type="checkbox" id="inc" checked> JPG 附上打掃內容</label></section>
@@ -93,7 +94,7 @@ const HOL={'2026-12-25':'行憲紀念日','2027-01-01':'元旦','2027-02-04':'�
 const TINT=['#eef7e2','#fdf0e4','#e6f3f8','#fbe9ec','#f2ecf9','#fdf8da','#e4f5f0','#f0eee8'];
 const EMPTY={rosters:{'2026-12':[]},area:'',duties:''};
 /* 第一次建立用的名單，已加密，只有編輯連結能解開 */
-const SEED='gpD3gzgZ1SZUMPNKAlMQnhgzzdhSLJ3TkZmK9NEfJFaPWtO8EPIGFwjWyIRbC6ijcJqWW9gpjMeC+We8aHVqu69Ug/afDmw2OCpEmEuWYi5MpsBYEqZQ3k18KGcYaVLeaCy28CJU0zIQkAtVmkbxZD3Rz0qyYsh0FW7D1aOgJ+Ucd+x+cpbQzFuLwD6clcmsJ72pHEg+T5QeCII3mKQ5v3/BJ+Riaf9T5oAXraWz/4ahssdZdZ0p8VHSXquvDCF2reayw39LEf6CTdg+uvwrmzYE6Z55mGdN6gmzl8iqGkRc3pcjr0vw+3F+HODPqLiPPS/oIPnT6oBNTQ48K3LLYNZDuaZxQ56YDgIE1dBaQKdPILm08Ujc2+rIo+EyqSwBJvyjoQo+p2JMwm6I4sp+z/aa/P/FO5o6Sh57OgbeEW7tCLrpWckysL4huS6VWO8odIPLClwsTK0agzfh12MkxMsTmPuPFJawQgsiTLm5HyklTLgHsi8FfRyZgEVU7gsl8Y7yEA46IAgmAKWfAaxhiPa7PdHYT1xFSDLqnO0xOw+g+T5CgrtB4Jkh0QoIiPxQm4A2OixWmAJ4GGx3XUdk7gFjFO6kl7+cYFmFCjSTdGpBVkqilIQrlZQN287TYQBpfE9g1pdQw4Hv1belnSzk3YR6tJL/Rjk5SVOtFE25Nxa3tGuUoCkjFM3l0fBFgIVLH1Iljp5e1AqLWu82XwFK+ifK/YyXJ8IS3CUwcaOGRsQiRmBQtg3/8TEqyDcKQBf2XyTFcUsajx1guIp9TSViVYqKRDmYQYC/cjDnapDKflZOwZFMorTN3v6rP08bjiasjVa/EGk9DfQcGdXL46XOe57fQvbho7Jsu2yVijk55BcKOcyYEHhb65/kFVMZOEyuk1PllPAXDuABzN94HQOli6/qvKny90PJb/KB97eROlElLWwQrsi5Wd3rQL6vZh7NSSRg+3g5MfR06y4V7HznZ7m81JYU9iJ7Hk2zEyD/sU7XkuZ3OvWeOwXBuBTEB4NDe9X26Vt92C2YgIhsws56gMH+K84uAmacjGLrU8ozNx2VXhQKJdPyZDql9LmB0KjfwNPNIXNTsknbDWabL4pMQJ6ulU/VGLN2AXympKF0//e3Iun756t7Jr4uhuJGe+VQ3B0M3tT8IwoSa54fP/Bjp1H26EhdnY8vkptOXFTwwPjXoBZBGVTyTQ==';
+const SEED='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';
 const FIREBASE_CONFIG={"apiKey": "AIzaSyDLCZLP39eUngjGN8szPVVwo8IgPf3wB1M", "authDomain": "designrw-71bb8.firebaseapp.com", "projectId": "designrw-71bb8", "storageBucket": "designrw-71bb8.firebasestorage.app", "messagingSenderId": "48819742649", "appId": "1:48819742649:web:34b20498b7ca9b44633868"};
 const KEY=new URLSearchParams(location.hash.slice(1)).get("k")||"";
 let cfg=cl(EMPTY),mon={},ym,db=null,ready=false,loaded=false,undo=[],draft=null,cur=null;
@@ -104,6 +105,9 @@ ym=addM(today.slice(0,7),now.getDate()>=20?1:0);if(ym<FIRST)ym=FIRST;
 const roster=m=>cfg.rosters[Object.keys(cfg.rosters).filter(k=>k<=m).sort().pop()||FIRST];
 const title=m=>{const[y,k]=m.split('-');return y+' 年 '+(+k)+' 月'};
 
+/* 1 組每月區域，照人資部 2027 月份輪值表：1月B 2月F 3月E 4月D 5月C，之後循環 */
+const autoZone=m=>{const[y,k]=m.split('-').map(Number),n=(y-2027)*12+k-1;return n<0?'C':'BFEDC'[n%5]};
+const zone=m=>{const k=(mon[m]||{}).zone||autoZone(m),z=(cfg.zones||{})[k];return z?{k,name:k+'區　'+z.area,...z}:{k:'',name:cfg.area,area:cfg.area,duties:cfg.duties}};
 /* 天數不夠時，從天數最多的組開始各少排一天；同組的人自己併一天，每人次數不變。一個人的組不會被縮 */
 function shrink(G,need){
   const D=G.map(g=>g.days),min=G.map(g=>Math.ceil(g.days/g.names.length));
@@ -130,6 +134,8 @@ function plan(target){
       rest=W.slice(p);
     }
     for(const c of rest){c.gs=[idx];if(++used>=R[idx].days){idx=(idx+1)%R.length;used=0}}
+    /* 多出的天數各組輪流：這個月多掃的組，下個月排到最後 */
+    if(fit&&rest.length&&used){idx=(idx+1)%R.length;used=0}
     for(const c of out){
       if(c.gs.length)c.names=c.gs.flatMap(g=>R[g].names),c.g=c.gs[0];
       if(c.o.t==='who'){c.names=c.o.names;c.swap=true;c.off=false}
@@ -155,11 +161,11 @@ function draw(){
   $('carry').textContent=!P.fit?(P.used?`${P.next.names.join('、')}還有 ${P.next.days-P.used} 天，接到 ${nm} 月。`:go)
     :I.miss?`本月只有 ${I.work} 天，就算同組一起掃也排不完，差 ${I.miss} 天。`
     :I.work<I.total?`輪完要 ${I.total} 天，本月只有 ${I.work} 天，所以人多的組少排 ${I.total-I.work} 天，本月全部輪完。`
-    :I.work>I.total?`本月全部輪完，多出 ${I.work-I.total} 天從頭接著輪。`:'本月剛好全部輪完。';
+    :I.work>I.total?`本月全部輪完，多出 ${I.work-I.total} 天，由${[...new Set(P.days.filter(c=>c.gs.length).slice(-(I.work-I.total)).flatMap(c=>c.names))].join('、')}補上，每月換人補。`:'本月剛好全部輪完。';
   $('fit').value=P.fit?'1':'0';
   const M=mon[ym]||{};$('start').innerHTML=`<option value="">自動</option>`+P.R.map(g=>`<option value="${esc(g.id)}">${esc(g.names.join('、'))}</option>`).join('');$('start').value=M.start||'';
-  $('area').textContent=cfg.area;$('dt').textContent=cfg.duties;$('undo').disabled=!undo.length;
-  ['edR','edD','start','fit'].forEach(i=>$(i).disabled=!ready);
+  {const Z=zone(ym);$('area').textContent=Z.name;$('dt').textContent=Z.duties;$('zone').innerHTML=`<option value="">照輪值表（${autoZone(ym)}區）</option>`+Object.keys(cfg.zones||{}).sort().map(k=>`<option value="${esc(k)}">${esc(k)}區　${esc(cfg.zones[k].area)}</option>`).join('');$('zone').value=(mon[ym]||{}).zone||''}$('undo').disabled=!undo.length;
+  ['edR','edD','start','fit','zone'].forEach(i=>$(i).disabled=!ready);
   if(+ym.slice(0,4)>LASTHOL)say('這一年的國定假日還沒內建，平日假日需要手動設休假。');
 }
 const say=t=>$('st').textContent=t;
@@ -170,7 +176,7 @@ const REF=()=>db.collection('cleanRoster').doc('main');
 /* 每次寫入都同時蓋一個時間戳到金鑰文件，規則靠它確認這是編輯連結 */
 function commit(fn){const b=db.batch(),t=firebase.firestore.FieldValue.serverTimestamp();b.set(db.collection('cleanKey').doc(KEY),{t});fn(b);return b.commit()}
 function save(kind,m){
-  say('儲存中…');const d=cl(kind==='cfg'?{'cfg.rosters':cfg.rosters,'cfg.area':cfg.area,'cfg.duties':cfg.duties,'cfg.fit':cfg.fit!==false}:{['mon.'+m]:mon[m]||{}});
+  say('儲存中…');const d=cl(kind==='cfg'?{'cfg.rosters':cfg.rosters,'cfg.area':cfg.area,'cfg.duties':cfg.duties,'cfg.fit':cfg.fit!==false,...(cfg.zones?{'cfg.zones':cfg.zones}:{})}:{['mon.'+m]:mon[m]||{}});
   q=q.then(()=>commit(b=>b.update(REF(),d))).then(()=>say('已儲存，大家都看得到'),e=>say(why(e)));
 }
 const why=e=>e?.code==='permission-denied'?'沒有存進去：編輯連結不對，或 Firebase 規則還沒貼好。':'沒有存進去，請檢查網路後再改一次。';
@@ -179,6 +185,7 @@ $('undo').onclick=()=>{const u=undo.pop();if(!u)return;if(u.kind==='cfg')cfg=u.v
 
 $('prev').onclick=()=>{ym=addM(ym,-1);say('');draw()};$('next').onclick=()=>{ym=addM(ym,1);say('');draw()};
 $('fit').onchange=e=>change('cfg',()=>{cfg.fit=e.target.value==='1'});
+$('zone').onchange=e=>{const v=e.target.value;change('mon',()=>{const M=mon[ym]||={};if(v)M.zone=v;else delete M.zone})};
 $('start').onchange=e=>{const v=e.target.value;change('mon',()=>{const M=mon[ym]||={};if(v)M.start=v;else delete M.start})};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
@@ -208,8 +215,8 @@ $('addg').onclick=()=>{draft.push({id:'g'+Date.now().toString(36),names:[],days:
 $('rsv').onclick=()=>{const r=draft.filter(g=>g.names.length);if(!r.length){$('rdp').textContent='至少要有一組。';return}change('cfg',()=>cfg.rosters[ym]=cl(r));$('rd').close()};
 
 /* 打掃內容 */
-$('edD').onclick=()=>{$('ocr0').hidden=$('oci').hidden=true;os('可以選 JPG、PNG，或直接按 Ctrl+V 貼上截圖。');$('ta').value=cfg.area;$('tx').value=cfg.duties;$('td').showModal()};
-$('tsv').onclick=()=>{change('cfg',()=>{cfg.area=$('ta').value.trim();cfg.duties=$('tx').value.trimEnd()});$('td').close()};
+$('edD').onclick=()=>{$('ocr0').hidden=$('oci').hidden=true;os('可以選 JPG、PNG，或直接按 Ctrl+V 貼上截圖。');const Z=zone(ym);$('tdt').textContent='編輯打掃內容'+(Z.k?`（${Z.k}區）`:'');$('ta').value=Z.area;$('tx').value=Z.duties;$('td').showModal()};
+$('tsv').onclick=()=>{change('cfg',()=>{const Z=zone(ym),o=Z.k?cfg.zones[Z.k]:cfg;o.area=$('ta').value.trim();o.duties=$('tx').value.trimEnd()});$('td').close()};
 
 /* 圖片轉文字：在瀏覽器裡辨識，圖片不會上傳到別的地方 */
 const os=t=>$('ocs').textContent=t;let before='',busy=false,shown='';
@@ -239,19 +246,19 @@ $('td').addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>
 
 /* JPG */
 async function jpg(){
-  const P=plan(ym),C=cells(P),F='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif',all=title(ym)+cfg.area+cfg.duties+'星期一二三四五六日休0123456789'+P.days.map(c=>(c.names||[]).join('')+c.note+c.hol).join('')+'換人';
+  const P=plan(ym),C=cells(P),F='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif',Z=zone(ym),all=title(ym)+Z.name+Z.duties+'星期一二三四五六日休0123456789'+P.days.map(c=>(c.names||[]).join('')+c.note+c.hol).join('')+'換人';
   try{await Promise.race([Promise.all([400,500,700].map(w=>document.fonts.load(w+' 30px "Noto Sans TC"',all))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
   const W=1680,X=40,cw=(W-80)/7,ch=206,top=230,n=C.length/7,cv=document.createElement('canvas'),x=cv.getContext('2d');
   const ft=(s,w=400)=>x.font=w+' '+s+'px '+F;let L=[];
-  if($('inc').checked){ft(27);for(const ln of cfg.duties.split('\n')){let s='';for(const c of ln){if(x.measureText(s+c).width>W-140){L.push(s);s='　'}s+=c}L.push(s)}}
+  if($('inc').checked){ft(27);for(const ln of Z.duties.split('\n')){let s='';for(const c of ln){if(x.measureText(s+c).width>W-140){L.push(s);s='　'}s+=c}L.push(s)}}
   const by=top+n*ch+34;cv.width=W;cv.height=by+(L.length?L.length*44+50:0)+10;
   x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);x.textAlign='center';x.fillStyle='#14211f';
-  ft(60,700);x.fillText(title(ym),W/2,86);ft(30,500);x.fillStyle='#00463c';x.fillText(cfg.area+' 打掃分配表',W/2,140);
-  ft(28,500);[...WD].forEach((w,i)=>{x.fillStyle=i===5?'#2e7d32':i===6?'#c62828':'#14211f';x.fillText('星期'+w,X+cw*(i+.5),208)});
+  ft(60,700);x.fillText(title(ym),W/2,86);ft(30,500);x.fillStyle='#00463c';x.fillText(Z.name+' 打掃分配表',W/2,140,W-80);
+  ft(28,500);[...WD].forEach((w,i)=>{x.fillStyle=i>4?'#c62828':'#14211f';x.fillText('星期'+w,X+cw*(i+.5),208)});
   C.forEach((c,i)=>{const a=X+i%7*cw,b=top+(i/7|0)*ch,m=a+cw/2;
     if(c.names&&!c.swap){x.fillStyle=TINT[c.g%8];x.fillRect(a,b,cw,ch)}
     x.strokeStyle='#c3cdca';x.lineWidth=1.5;x.strokeRect(a,b,cw,ch);
-    x.textAlign='right';ft(26);x.fillStyle=c.out?'#b9c2c0':c.w===5?'#2e7d32':c.w===6?'#c62828':'#5d6b68';x.fillText(p2(c.d),a+cw-12,b+32);x.textAlign='center';
+    x.textAlign='right';ft(26);x.fillStyle=c.out?'#b9c2c0':c.w>4?'#c62828':'#5d6b68';x.fillText(p2(c.d),a+cw-12,b+32);x.textAlign='center';
     if(c.out)return;const note=c.note||(c.swap?'換人':'');
     const T=c.names||(c.w>4&&!c.o.t?[]:['休']),lh=T.length>3?Math.min(42,130/T.length):42,mid=b+(note?104:118);
     ft(Math.min(34,lh*.82),c.names?500:400);x.fillStyle=c.names?'#14211f':'#5d6b68';
@@ -273,12 +280,14 @@ $('cpE').onclick=()=>copy(location.href,'已複製編輯連結，只給要改班
 addEventListener('hashchange',()=>location.reload());
 async function unseal(){const raw=Uint8Array.from(atob(SEED),c=>c.charCodeAt(0)),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(KEY)),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12))))}
-let seeding=false;
+let seeding=false,upg=false;
+/* 舊資料補上各區內容，只加這一項，名單和已改的日期都不動 */
+async function upgrade(){if(upg)return;upg=true;try{const z=(await unseal()).zones;z.C={area:cfg.area,duties:cfg.duties};await commit(b=>b.update(REF(),{'cfg.zones':z}));say('已加入各區打掃內容，會照月份自動換。')}catch(e){say(e?.code?why(e):'編輯連結不完整，請重新複製整段網址。')}}
 async function first(){if(seeding)return;seeding=true;say('第一次使用，正在建立名單…');let c;
   try{c=await unseal()}catch(e){return say('編輯連結不完整，請重新複製整段網址。')}
   try{await commit(b=>b.set(REF(),{cfg:c,mon:{}}));say('名單已建立，可以開始使用。')}catch(e){say(why(e))}}
 function boot(){
-  draw();if(KEY)document.body.classList.add('edit');['edR','edD','start','fit'].forEach(i=>$(i).disabled=true);
+  draw();if(KEY)document.body.classList.add('edit');['edR','edD','start','fit','zone'].forEach(i=>$(i).disabled=true);
   if(!window.firebase)return say('連不上資料庫，請檢查網路後重新整理。');
   say('讀取中…');firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
   REF().onSnapshot({includeMetadataChanges:true},s=>{
@@ -286,6 +295,7 @@ function boot(){
     if(!loaded&&s.metadata.hasPendingWrites)return;
     const d=s.data();cfg=cl(d.cfg);mon=cl(d.mon||{});
     if(!loaded){loaded=true;ready=!!KEY;say('')}
+    if(KEY&&!cfg.zones)upgrade();
     draw()
   },e=>say(e.code==='permission-denied'?'讀不到班表：Firebase 規則還沒貼好。':'讀不到班表，請重新整理。'));
 }
